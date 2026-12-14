@@ -45,7 +45,7 @@ def page(title, desc, slug, body, depth, ads=True, nav_extra=""):
 <body>
   <header class="top">
     <a class="brand" href="{up}"><img src="{up}assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
-    <nav><a href="{up}guias/">Guias</a><a href="{up}classes/">Classes</a>{nav_extra}<a href="{up}videos/">Vídeos</a><a href="{up}#apoie">Apoie</a></nav>
+    <nav><a href="{up}guias/">Guias</a><a href="{up}armory/">Armory</a><a href="{up}videos/">Vídeos</a><a href="{up}#apoie">Apoie</a></nav>
     <a class="btn sub" href="https://www.youtube.com/@omurloc?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
   </header>
   <main class="tool">
@@ -56,6 +56,7 @@ def page(title, desc, slug, body, depth, ads=True, nav_extra=""):
     <p><a href="{up}">Início</a> · <a href="{up}guias/">Guias</a> · <a href="{up}classes/">Classes</a> · <a href="{up}videos/">Vídeos</a> · <a href="{up}sobre/">Sobre</a> · <a href="{up}privacidade/">Privacidade</a></p>
     <p class="muted">O MURLOC é um projeto de fã, sem ligação com a Blizzard Entertainment.</p>
   </footer>
+  <script src="{up}nav.js" defer></script>
   {"<script>document.querySelectorAll('.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})</script>" if ads else ""}
 </body>
 </html>
@@ -198,11 +199,13 @@ def build_guias():
     if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "Addons", "Os addons que funcionam no WoW Forever, por categoria, com link oficial de download."))
     cards.append(("../talentos/calculadora/", "Calculadora de talentos", "Monte a build de qualquer classe com os dados oficiais do Forever, tooltips em português e link para compartilhar."))
     cards.append(("../armory/", "Armory do Forever", "Busque seu personagem, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens."))
-    cards.append(("../membros/", "Área de membros", "Planejador de personagem, simulador de equipamento e planejador de raide para guildas. Exclusivo do clube do canal."))
     c = "".join(f'<a class="tool-card" href="{h}"><h3>{E(t)}</h3><p>{E(d)}</p></a>' for h, t, d in cards)
     body = f"""    <section class="tool-head"><p class="kicker">Guias · WoW Forever</p><h1>Guias do WoW Forever</h1>
       <p class="lead">Ferramentas e listas pra decidir rápido antes de logar, feitas pelo canal O MURLOC com base nos anúncios da Blizzard e nos dados do jogo.</p></section>
-    <section class="block"><div class="tools">{c}</div></section>"""
+    <section class="block"><div class="tools">{c}</div></section>
+    <section class="block" id="raide"><div class="block-head"><h2>Planejador de raide <span class="hint">para membros do clube</span></h2></div>
+      <div id="membros" data-ferramentas="raide"><p class="ar-muted">Carregando…</p></div></section>
+    <script src="../membros/gate.js"></script>"""
     (R / "guias").mkdir(exist_ok=True)
     (R / "guias" / "index.html").write_text(page("Guias do WoW Forever — O MURLOC", "Guias e ferramentas do WoW Forever: profissões, classes, talentos e addons.", "guias/", body, 1, ads=False,
                                                 nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
@@ -244,8 +247,7 @@ def build_home():
         nav += '<a href="addons/">Addons</a>'
     cards += '<a class="tool-card" href="armory/"><h3>Armory do Forever</h3><p>Busque seu personagem, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens.</p></a>'
     nav += '<a href="armory/">Armory</a>'
-    cards += '<a class="tool-card" href="membros/"><h3>Área de membros</h3><p>Planejador de personagem, simulador de equipamento e planejador de raide para guildas. Exclusivo do clube do canal.</p></a>'
-    nav += '<a href="membros/">Membros</a>'
+    cards += '<a class="tool-card" href="armory/"><h3>Para membros do clube</h3><p>Dentro do Armory: simulador de equipamento e planejador de personagem. Nos Guias: planejador de raide. Exclusivo do clube do canal.</p></a>'
     s = re.sub(r"<!--CARDS_EXTRA-->.*?<!--/CARDS_EXTRA-->|<!--CARDS_EXTRA-->", f"<!--CARDS_EXTRA-->{cards}<!--/CARDS_EXTRA-->", s, flags=re.S)
     s = re.sub(r"<!--NAV_EXTRA-->.*?<!--/NAV_EXTRA-->|<!--NAV_EXTRA-->", f"<!--NAV_EXTRA-->{nav}<!--/NAV_EXTRA-->", s, flags=re.S)
     p.write_text(s, encoding="utf-8")

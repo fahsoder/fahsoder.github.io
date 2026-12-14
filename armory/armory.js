@@ -215,6 +215,36 @@
     return el;
   }
 
+  window.MurlocPalco = { tema, animar };
+  // ---- ultimos 3 personagens (local; e na conta Google quando a pessoa e membro)
+  const RK = "murloc_recentes", SES = () => { try { return localStorage.getItem("murloc_sessao") || ""; } catch (e) { return ""; } };
+  const lerRec = () => { try { return JSON.parse(localStorage.getItem(RK) || "[]"); } catch (e) { return []; } };
+  const recBox = h("div", { class: "ar-recentes" });
+  function desenharRec() {
+    const l = lerRec(); recBox.replaceChildren();
+    if (!l.length) return;
+    recBox.append(h("small", {}, SES() ? "Seus últimos personagens (salvos na sua conta)" : "Últimos personagens"));
+    const row = h("div", { class: "ar-row" });
+    l.forEach((x) => row.append(h("button", { type: "button", class: "ar-chip", style: "--cc:" + (x.cor || "#9fd6e6"), onclick: () => { inpNome.value = x.nome; selReg.value = x.regiao; buscar(x.nome, x.regiao); } }, x.avatar ? h("img", { src: x.avatar, alt: "", width: 28, height: 28 }) : "", h("span", {}, x.nome))));
+    recBox.append(row);
+  }
+  function guardarRecente(c) {
+    const nome = c.nome + " " + c.sobrenome, t = tema(c);
+    const l = lerRec().filter((x) => x.nome.toLowerCase() !== nome.toLowerCase());
+    l.unshift({ nome, regiao: c.regiao, avatar: c.avatar || "", cor: t.borda }); try { localStorage.setItem(RK, JSON.stringify(l.slice(0, 3))); } catch (e) {}
+    desenharRec();
+    const s = SES(); if (s) fetch(ARMORY + "recentes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s, lista: lerRec().map((x) => ({ nome: x.nome, regiao: x.regiao })) }) }).catch(() => {});
+  }
+  async function trazerRec() {
+    const s = SES(); if (!s) return;
+    try {
+      const j = await (await fetch(ARMORY + "recentes?s=" + encodeURIComponent(s))).json();
+      if (!j.ok || !j.lista.length) return;
+      const mapa = new Map(lerRec().map((x) => [x.nome.toLowerCase(), x]));
+      localStorage.setItem(RK, JSON.stringify(j.lista.slice(0, 3).map((x) => mapa.get(x.nome.toLowerCase()) || x))); desenharRec();
+    } catch (e) {}
+  }
+  form.after(recBox); desenharRec(); trazerRec();
   // ---- interface
   async function desenharResultado(c) {
     saida.replaceChildren(h("p", { class: "ar-muted" }, "Carregando imagens…"));
@@ -222,6 +252,8 @@
     const render = await carregar(c.render);
     const icones = {}; await Promise.all(c.equipamento.map(async (i) => { icones[i.slot] = await carregar(i.icone); }));
     atual = { c, imgs: { render, icones } };
+    window.MURLOC_CHAR = c; document.dispatchEvent(new CustomEvent("murloc:char", { detail: c }));
+    guardarRecente(c);
     const chk = h("input", { type: "checkbox", id: "tt" }), preview = h("canvas", { class: "ar-preview" });
     const pintar = () => {
       const cv = (chk.checked ? fotoTooltips : fotoSimples)(c, atual.imgs);
@@ -251,7 +283,7 @@
       h("div", { class: "ar-grid" },
         h("div", { class: "ar-card", style: "overflow-x:auto" }, h("h3", {}, "Equipamento"), h("table", { class: "ar-table" }, h("tbody", {}, rows))),
         h("div", { class: "ar-card" }, h("h3", {}, "Profissões"), profs.length ? profs : h("p", { class: "ar-muted" }, "Nenhuma profissão."),
-          h("p", { class: "ar-muted" }, "Quer simular conjuntos e planejar a raide com esse personagem? ", h("a", { href: "../membros/#char", onclick: () => { try { localStorage.setItem("murloc_m_armory", JSON.stringify({ nome: c.nome + " " + c.sobrenome, regiao: c.regiao, dados: c })); } catch (e) {} } }, "Abrir na área de membros")))));
+          h("p", { class: "ar-muted" }, "Membros do clube: o simulador de equipamento fica logo abaixo e usa esse personagem."))));
     pintar();
   }
   async function buscar(nome, regiao) {
