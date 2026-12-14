@@ -288,13 +288,15 @@
   async function buscar(nome, regiao) {
     nome = nome.trim(); if (!nome) return;
     info.textContent = ""; saida.replaceChildren(carregando("Buscando na Battle.net")); form.querySelector("button").disabled = true;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+    let ok = false;
     try {
-      const r = await fetch(`${ARMORY}?nome=${encodeURIComponent(nome)}&regiao=${regiao}`), j = await r.json();
+      const r = await fetch(`${ARMORY}?nome=${encodeURIComponent(nome)}&regiao=${regiao}`, { signal: ac.signal }), j = await r.json();
       if (!r.ok) { info.textContent = j.msg || "Não consegui buscar esse personagem."; return; }
       info.textContent = ""; history.replaceState(null, "", "?nome=" + encodeURIComponent(nome) + "&regiao=" + regiao);
-      await desenharResultado(j);
-    } catch (e) { info.textContent = "Não consegui falar com a Battle.net. Tente de novo em instantes."; }
-    finally { form.querySelector("button").disabled = false; }
+      await desenharResultado(j); ok = true;
+    } catch (e) { info.textContent = e.name === "AbortError" ? "A Battle.net demorou demais para responder. Tente de novo." : "Não consegui falar com a Battle.net. Tente de novo em instantes."; }
+    finally { clearTimeout(t); if (!ok) saida.replaceChildren(); form.querySelector("button").disabled = false; }
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); buscar(inpNome.value, selReg.value); });
   const q = new URLSearchParams(location.search);

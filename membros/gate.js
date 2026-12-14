@@ -24,7 +24,8 @@
     return JSON.parse(new TextDecoder().decode(txt));
   }
   const api = async (rota, corpo) => {
-    try { const r = await fetch(WORKER + rota, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {}); return await r.json(); } catch (e) { return null; }
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+    try { const r = await fetch(WORKER + rota, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: ac.signal } : { signal: ac.signal }); return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); }
   };
 
   function iniciar(p) {

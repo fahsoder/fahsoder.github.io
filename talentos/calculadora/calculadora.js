@@ -84,7 +84,7 @@
   }
 
   $("#tc-arvores").innerHTML = '<div class="mloading" role="status"><div class="ml-nad"><img src="../../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Carregando as árvores de talento</small></div>';
-  fetch("../../data/arvores.json").then((r) => r.json()).then((d) => {
+  fetch("../../data/arvores.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
     D = d; nomes = Object.keys(d.classes); cls = 0;
     nomes.forEach((nm, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tc-cls"; b.dataset.c = nm; b.textContent = nm; b.style.setProperty("--cc", COR[nm]);
       b.onclick = () => { cls = i; pts = {}; guardar(); desenhar(); aviso(""); }; $("#tc-classes").appendChild(b); });
@@ -93,5 +93,5 @@
     $("#tc-limpar").onclick = () => { pts = {}; guardar(); desenhar(); aviso(""); };
     $("#tc-link").onclick = () => navigator.clipboard.writeText(location.href).then(() => aviso("Link copiado! Cole em qualquer lugar."), () => aviso("Copie o endereço da barra do navegador."));
     desenhar();
-  });
+  }).catch(() => { $("#tc-arvores").innerHTML = '<p class="ar-muted">Não consegui carregar as árvores de talento agora. Atualize a página para tentar de novo.</p>'; });
 })();
