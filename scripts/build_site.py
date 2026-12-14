@@ -180,6 +180,7 @@ def build_talentos():
             '<li>As builds de raide ainda são estimativa: as raides abrem em 09/12/2026 e os guias devem mudar depois disso.</li>'
             '<li>Raça nova no Forever: Skyborne (Horda: Druida, Caçador, Ladino, Xamã e Guerreiro; Aliança: Druida, Caçador, Mago, Ladino e Guerreiro). '
             'Combinações novas: Orc Mago, Troll Bruxo, Morto-vivo Paladino, Humano Caçador, Gnomo Sacerdote e Anão Xamã.</li></ul>'
+            '<p class="lead"><a class="btn" href="calculadora/"><b>Abrir a calculadora de talentos do site</b></a> Monte a build sem sair daqui, com os dados oficiais em português e link para compartilhar.</p>'
             f'<p class="other">Pular para: {idx}</p></section>')
     foot = ('    <p class="sources">Fonte: guias de talentos e de upar do Wowhead para o WoW Forever (patch 1.60.1, editados entre 04/11 e 26/11/2026) '
             'e notas de desenvolvimento da Blizzard. O O MURLOC organiza e traduz; as builds são dos guias citados.</p>')
@@ -195,6 +196,7 @@ def build_guias():
              ("../classes/", "Guia por classe", "Tier set fabricado de cada especialização, profissão, bônus e conjuntos de masmorra das 9 classes.")]
     if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "Talentos", "Builds de talento por classe e especialização, com link pra abrir pronta no calculador."))
     if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "Addons", "Os addons que funcionam no WoW Forever, por categoria, com link oficial de download."))
+    cards.append(("../talentos/calculadora/", "Calculadora de talentos", "Monte a build de qualquer classe com os dados oficiais do Forever, tooltips em português e link para compartilhar."))
     cards.append(("../armory/", "Armory do Forever", "Busque seu personagem, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens."))
     cards.append(("../membros/", "Área de membros", "Planejador de personagem, simulador de equipamento e planejador de raide para guildas. Exclusivo do clube do canal."))
     c = "".join(f'<a class="tool-card" href="{h}"><h3>{E(t)}</h3><p>{E(d)}</p></a>' for h, t, d in cards)
@@ -236,6 +238,7 @@ def build_home():
     if (R / "data" / "talentos.json").exists():
         cards += '<a class="tool-card" href="talentos/"><h3>Talentos</h3><p>Builds de talento de cada classe e especialização do Forever, com link pra abrir pronta no calculador.</p></a>'
         nav += '<a href="talentos/">Talentos</a>'
+    cards += '<a class="tool-card" href="talentos/calculadora/"><h3>Calculadora de talentos</h3><p>Monte a build de qualquer classe com os dados oficiais do Forever e compartilhe por link.</p></a>'
     if (R / "data" / "addons.json").exists():
         cards += '<a class="tool-card" href="addons/"><h3>Addons</h3><p>Os addons que já funcionam no WoW Forever, por categoria, com o link oficial e a versão conferida.</p></a>'
         nav += '<a href="addons/">Addons</a>'

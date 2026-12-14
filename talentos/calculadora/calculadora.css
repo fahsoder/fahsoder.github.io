@@ -1,0 +1,26 @@
+.tc-classes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tc-cls{font:italic 800 15px 'Exo 2',sans-serif;padding:9px 16px;border-radius:999px;border:2px solid var(--cc,#3c6477);background:rgba(255,255,255,.04);color:#fff;cursor:pointer}
+.tc-cls[aria-pressed=true]{background:var(--cc);color:#06202c}
+.tc-barra{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:14px}
+.tc-barra input[type=range]{vertical-align:middle;width:140px}
+.tc-bts{display:flex;gap:8px;margin-left:auto}
+.tc-arvores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.tc-arvores{grid-template-columns:1fr}}
+.tc-arv{position:relative;border:2px solid var(--cc,#3c6477);border-radius:16px;padding:12px 12px 14px;background:linear-gradient(180deg,rgba(10,32,44,.92),rgba(6,22,31,.96))}
+.tc-arv h3{margin:0 0 10px;font:italic 900 20px 'Exo 2',sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.tc-arv h3 span{font:700 14px 'Exo 2';color:#9fd6e6}
+.tc-grade{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:64px;gap:6px;justify-items:center;align-items:center}
+.tc-grade svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tc-grade line{stroke:#3c6477;stroke-width:5;stroke-linecap:round}
+.tc-grade line.on{stroke:#ffd21f}
+.tc-t{position:relative;width:52px;height:52px;border-radius:12px;border:3px solid #4b5a62;background:#0b1a22;padding:0;cursor:pointer;filter:grayscale(1) brightness(.55);transition:transform .08s}
+.tc-t img{width:100%;height:100%;border-radius:8px;display:block}
+.tc-t.liv{filter:none;border-color:#6fd16f}
+.tc-t.cheio{filter:none;border-color:#ffd21f;box-shadow:0 0 14px rgba(255,210,31,.55)}
+.tc-t.liv:hover,.tc-t.cheio:hover{transform:scale(1.08)}
+.tc-t b{position:absolute;right:-8px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:8px;background:#06202c;border:2px solid currentColor;font:900 13px 'Exo 2';color:#6fd16f}
+.tc-t.cheio b{color:#ffd21f}
+.tc-t:not(.liv):not(.cheio) b{color:#8aa}
+.tc-tip{position:fixed;z-index:50;max-width:330px;padding:12px 14px;border-radius:12px;background:#06141c;border:2px solid #e3b23c;box-shadow:0 12px 36px rgba(0,0,0,.7);pointer-events:none;font:500 14px/1.4 'Exo 2',sans-serif;color:#e8f4f8}
+.tc-tip h4{margin:0 0 4px;font:italic 900 18px 'Exo 2';color:#ffd21f}
+.tc-tip .m{color:#9fd6e6;font-weight:700;margin-bottom:6px}.tc-tip .r{color:#ff8a8a;margin-top:6px}.tc-tip .p{color:#6fd16f;margin-top:8px}
