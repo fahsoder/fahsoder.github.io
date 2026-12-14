@@ -55,10 +55,10 @@
   (async function () {
     const m = /#acesso=([^&]*)/.exec(location.hash);
     if (m) { // volta do login com YouTube
-      history.replaceState(null, "", location.pathname + location.search);
-      const v = decodeURIComponent(m[1]);
+      const hash0 = location.hash; history.replaceState(null, "", location.pathname + location.search);
+      const v = decodeURIComponent(m[1]); const dm = /[&]d=([^&]*)/.exec(hash0); const det = dm ? " (detalhe: " + decodeURIComponent(dm[1]) + ")" : "";
       if (v === "nao-membro") return portao("Esse canal não está na lista de membros. Vire membro no YouTube e tente de novo, ou use o código do mês.");
-      if (v === "erro") return portao("Não consegui conferir agora. Tente de novo ou use o código do mês.");
+      if (v === "erro") return portao("Não consegui conferir agora. Tente de novo ou use o código do mês." + det);
       try { const p = await abrir(v); if (p) { localStorage.setItem(KEY, v); return iniciar(p); } } catch (e) {}
       return portao("Você é membro, mas o código do mês ainda não foi atualizado. Avise o canal.");
     }
