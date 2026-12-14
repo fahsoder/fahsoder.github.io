@@ -69,6 +69,7 @@ def nav_extra():
     s = ""
     if (R / "data" / "talentos.json").exists(): s += '<a href="{up}talentos/">Talentos</a>'
     if (R / "data" / "addons.json").exists(): s += '<a href="{up}addons/">Addons</a>'
+    s += '<a href="{up}membros/">Membros</a>'
     return s
 
 
@@ -194,6 +195,7 @@ def build_guias():
              ("../classes/", "Guia por classe", "Tier set fabricado de cada especialização, profissão, bônus e conjuntos de masmorra das 9 classes.")]
     if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "Talentos", "Builds de talento por classe e especialização, com link pra abrir pronta no calculador."))
     if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "Addons", "Os addons que funcionam no WoW Forever, por categoria, com link oficial de download."))
+    cards.append(("../membros/", "Área de membros", "Planejador de personagem, simulador de equipamento e planejador de raide para guildas. Exclusivo do clube do canal."))
     c = "".join(f'<a class="tool-card" href="{h}"><h3>{E(t)}</h3><p>{E(d)}</p></a>' for h, t, d in cards)
     body = f"""    <section class="tool-head"><p class="kicker">Guias · WoW Forever</p><h1>Guias do WoW Forever</h1>
       <p class="lead">Ferramentas e listas pra decidir rápido antes de logar, feitas pelo canal O MURLOC com base nos anúncios da Blizzard e nos dados do jogo.</p></section>
@@ -236,6 +238,8 @@ def build_home():
     if (R / "data" / "addons.json").exists():
         cards += '<a class="tool-card" href="addons/"><h3>Addons</h3><p>Os addons que já funcionam no WoW Forever, por categoria, com o link oficial e a versão conferida.</p></a>'
         nav += '<a href="addons/">Addons</a>'
+    cards += '<a class="tool-card" href="membros/"><h3>Área de membros</h3><p>Planejador de personagem, simulador de equipamento e planejador de raide para guildas. Exclusivo do clube do canal.</p></a>'
+    nav += '<a href="membros/">Membros</a>'
     s = re.sub(r"<!--CARDS_EXTRA-->.*?<!--/CARDS_EXTRA-->|<!--CARDS_EXTRA-->", f"<!--CARDS_EXTRA-->{cards}<!--/CARDS_EXTRA-->", s, flags=re.S)
     s = re.sub(r"<!--NAV_EXTRA-->.*?<!--/NAV_EXTRA-->|<!--NAV_EXTRA-->", f"<!--NAV_EXTRA-->{nav}<!--/NAV_EXTRA-->", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
