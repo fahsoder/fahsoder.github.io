@@ -132,7 +132,7 @@
       });
 
       if (videos[0]) document.querySelectorAll("[data-latest]").forEach((a) => { a.href = `https://www.youtube.com/watch?v=${videos[0].id}`; });
-      if (!$("#all-list")) return;  // pagina inicial: so os links do video novo
+      if (!$("#all-list")) { if ($("#latest-video")) renderFeature($("#latest-video"), videos[0], "video"); return; }  // pagina inicial: so o ultimo video
       renderFeature($("#latest-video"), videos[0], "video");
       renderFeature($("#latest-short"), shorts[0], "short");
       renderShorts(shorts);
