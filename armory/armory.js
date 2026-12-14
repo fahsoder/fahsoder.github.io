@@ -195,7 +195,7 @@
     new IntersectionObserver((e) => { visivel = e[0].isIntersecting; }).observe(cv);
     if (reduz) { ctx.clearRect(0, 0, W, H); pontosFixos(ctx, W, H, t); } else raf = requestAnimationFrame(quadro);
   }
-  function palco(c, imgs) {
+  function palco(c, imgs, controles) {
     const t = tema(c), [esq, dir] = ordenar(c.equipamento);
     const slot = (i, lado) => h("a", { class: "ar-slot " + lado, href: "https://www.wowhead.com/forever/item=" + i.id, target: "_blank", rel: "noopener", title: "Abrir " + i.nome + " no Wowhead" },
       h("img", { src: i.icone, alt: "", width: 48, height: 48, loading: "lazy", style: "border-color:" + (COR[i.qualidade] || "#fff") }),
@@ -210,7 +210,8 @@
       h("div", { class: "ar-pnome" }, h("h2", {}, c.nome + " " + c.sobrenome), h("p", {}, `Nível ${c.nivel} · ${c.raca} ${c.classe}${c.guilda ? " · <" + c.guilda + ">" : ""}`)),
       h("div", { class: "ar-pcol" }, esq.map((i) => slot(i, "e"))),
       h("div", { class: "ar-pcentro" }, cvChar),
-      h("div", { class: "ar-pcol" }, dir.map((i) => slot(i, "d"))));
+      h("div", { class: "ar-pcol" }, dir.map((i) => slot(i, "d"))),
+      controles || "");
     requestAnimationFrame(() => animar(fx, t));
     return el;
   }
@@ -274,12 +275,9 @@
     const profs = (c.profissoes || []).map((p) => h("div", {}, h("div", { class: "ar-muted" }, `${p.nome}: ${p.nivel}/${p.max}`), h("div", { class: "ar-bar" }, h("i", { style: `width:${p.max ? Math.round((p.nivel / p.max) * 100) : 0}%` }))));
     const tal = (c.talentos || []).map((t) => `${t.pontos} em ${t.arvore}`).join(", ") || "—";
     saida.replaceChildren(
-      palco(c, atual.imgs),
-      h("div", { class: "ar-card" }, h("h3", {}, "Foto para baixar"),
-        h("div", { class: "ar-row" }, h("label", { class: "ar-check" }, chk, "Mostrar tooltips dos itens"),
-          h("button", { class: "ar-btn", onclick: baixar }, "Baixar foto"), h("button", { class: "ar-btn sec", onclick: copiar }, "Copiar imagem"), h("button", { class: "ar-btn sec", onclick: link }, "Copiar link"), msg),
-        preview,
-        h("p", { class: "ar-muted" }, `Região ${c.regiao.toUpperCase()} · dados de quando o personagem deslogou pela última vez (${login}) · talentos: ${tal}. O render 3D é o oficial da Battle.net. Passe o mouse nos itens para ver o tooltip e clique para abrir no Wowhead.`)),
+      palco(c, atual.imgs, h("div", { class: "ar-ctl" }, h("label", { class: "ar-check" }, chk, "Tooltips na foto"),
+        h("button", { class: "ar-btn", onclick: baixar }, "Baixar foto"), h("button", { class: "ar-btn sec", onclick: copiar }, "Copiar imagem"), h("button", { class: "ar-btn sec", onclick: link }, "Copiar link"), msg)),
+      h("p", { class: "ar-muted" }, `Região ${c.regiao.toUpperCase()} · dados de quando o personagem deslogou pela última vez (${login}) · talentos: ${tal}. Passe o mouse nos itens para ver o tooltip e clique para abrir no Wowhead.`),
       h("div", { class: "ar-grid" },
         h("div", { class: "ar-card", style: "overflow-x:auto" }, h("h3", {}, "Equipamento"), h("table", { class: "ar-table" }, h("tbody", {}, rows))),
         h("div", { class: "ar-card" }, h("h3", {}, "Profissões"), profs.length ? profs : h("p", { class: "ar-muted" }, "Nenhuma profissão."),

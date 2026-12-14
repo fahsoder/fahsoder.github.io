@@ -44,3 +44,4 @@
 .ar-recentes small{display:block;margin:6px 0 4px;color:var(--muted)}
 .ar-chip{--cc:#9fd6e6;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 12px 4px 4px;border-radius:999px;border:2px solid var(--cc);background:rgba(255,255,255,.05);color:#fff;font:700 13px 'Exo 2',sans-serif}
 .ar-chip:hover{background:color-mix(in srgb,var(--cc) 30%,transparent)}.ar-chip img{border-radius:50%}.ar-chip:not(:has(img)){padding-left:12px}
+.ar-ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;position:relative;z-index:2;padding-top:6px}
