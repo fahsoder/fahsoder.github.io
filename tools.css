@@ -79,3 +79,9 @@
 .chip-link { display: inline-block; margin: 3px 6px 3px 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; }
 .chip-link:hover { border-color: var(--yellow); color: var(--yellow); }
 h2 .h1-ic { width: 40px; height: 40px; margin-right: 10px; }
+
+.vit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin:0 0 16px}
+.vit-grid figure{margin:0;border:2px solid var(--gold);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.vit-grid img{width:100%;height:auto;display:block}.vit-grid figcaption{padding:12px 16px;color:var(--muted);font-size:14px}.vit-grid figcaption b{display:block;color:var(--yellow);font-size:17px}
+.vit-lista{display:grid;gap:8px;padding-left:18px}.vit-lista b{color:var(--yellow)}.vit-como{margin:14px 0}
+.vitrine[hidden]{display:none}

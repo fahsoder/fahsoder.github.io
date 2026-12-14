@@ -29,6 +29,16 @@
       <h1>Área de membros</h1>
       <p class="lead">Quatro ferramentas para o WoW Forever: <b>meu personagem</b> (traz o seu personagem da Battle.net para o simulador e o planejador), <b>planejador de personagem</b> (talentos, equipamento e raide em lista para marcar), <b>simulador de equipamento</b> (bônus de conjunto na hora) e <b>planejador de raide para guildas</b> (elenco, grupos e profissões). Seu progresso fica salvo neste aparelho.</p>
     </section>
+    <section class="block vitrine" id="vitrine">
+      <div class="block-head"><h2>O que tem lá dentro</h2></div>
+      <div class="vit-grid">
+        <figure><img src="prints/personagem.png" alt="Seu personagem em 3D no topo de todas as abas" loading="lazy"><figcaption><b>Seu personagem em 3D</b> Busque o seu e ele aparece no topo de todas as abas. Entrou com Google? Os 3 últimos ficam salvos.</figcaption></figure>
+        <figure><img src="prints/raide.png" alt="Mapa visual da raide com grupos coloridos por classe" loading="lazy"><figcaption><b>Mapa da raide</b> Monte o elenco da guilda, arraste cada um para um grupo e veja tanques, curadores e dano de relance.</figcaption></figure>
+      </div>
+      <ul class="vit-lista"><li><b>Simulador de equipamento</b> veja os bônus de cada conjunto de masmorra conforme as peças que você tem.</li><li><b>Planejador de personagem</b> talentos, equipamento e raide em lista para marcar.</li><li><b>Calculadora de talentos</b> aberta para todos, <a href="../talentos/calculadora/">aqui</a>.</li></ul>
+      <p class="vit-como"><b>Como entrar:</b> vire membro (a partir de R$ 3,99/mês), pegue o código do mês no post fixado da aba Posts do canal e digite abaixo. Com o login Google ele fica salvo, sem digitar de novo.</p>
+      <p><a class="btn big" href="https://www.youtube.com/@omurloc/join" target="_blank" rel="noopener">Virar membro</a></p>
+    </section>
     <section class="block"><div id="membros"><p class="mb-muted">Carregando…</p></div><noscript>Ative o JavaScript para usar a área de membros.</noscript></section>
   </main>
   <footer>
@@ -36,6 +46,7 @@
     <p><a href="../">Início</a> · <a href="../guias/">Guias</a> · <a href="../classes/">Classes</a> · <a href="../videos/">Vídeos</a> · <a href="../sobre/">Sobre</a> · <a href="../privacidade/">Privacidade</a></p>
     <p class="muted">O MURLOC é um projeto de fã, sem ligação com a Blizzard Entertainment.</p>
   </footer>
+  <script>try{if(localStorage.getItem("murloc_codigo")||localStorage.getItem("murloc_sessao"))document.getElementById("vitrine").hidden=true}catch(e){}</script>
   <script src="gate.js"></script>
 </body>
 </html>
