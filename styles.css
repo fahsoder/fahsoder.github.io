@@ -11,6 +11,8 @@
   --yellow: #ffd21f;
   --brown: #2b1600;
   --brown3d: #5a3000;
+  --outline: #06202c; /* contorno azul-petróleo escuro da identidade nova (banner/capas) */
+  --outline3d: #0d3a4d;
   --gold: #c99a2e;
   --green: #2fd06a;
   --glow: #ffb020;
@@ -41,11 +43,14 @@ img { display: block; max-width: 100%; }
   font-weight: 900;
   text-transform: uppercase;
   color: var(--yellow);
-  -webkit-text-stroke: 2px var(--brown);
+  -webkit-text-stroke: 2px var(--outline);
   paint-order: stroke fill;
-  text-shadow: 0 3px 0 var(--brown3d), 0 4px 0 var(--brown);
+  text-shadow: 0 3px 0 var(--outline3d), 0 4px 0 var(--outline);
   letter-spacing: .01em;
 }
+
+/* Titulo principal e marca em branco, como no banner novo; subtitulos seguem amarelos */
+.brand-text, h1 { color: #fff; }
 
 /* Header */
 .top {
@@ -97,8 +102,8 @@ main { padding: 0 clamp(16px, 4vw, 48px); max-width: 1320px; margin: 0 auto; }
 
 /* Hero (destaques) */
 .hero { padding: 36px 0 24px; }
-.kicker { font: italic 900 15px var(--font); color: var(--yellow); -webkit-text-stroke: 1px var(--brown); paint-order: stroke fill; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
-h1 { font-size: clamp(32px, 5vw, 60px); line-height: 1.02; margin: 0; max-width: 24ch; -webkit-text-stroke-width: 3px; text-shadow: 0 4px 0 var(--brown3d), 0 6px 0 var(--brown); }
+.kicker { font: italic 900 15px var(--font); color: var(--yellow); -webkit-text-stroke: 1px var(--outline); paint-order: stroke fill; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+h1 { font-size: clamp(32px, 5vw, 60px); line-height: 1.02; margin: 0; max-width: 24ch; -webkit-text-stroke-width: 3px; text-shadow: 0 4px 0 var(--outline3d), 0 6px 0 var(--outline); }
 .lead { color: var(--muted); max-width: 52ch; font-size: 18px; margin: 16px 0 24px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
 .feature, .feature-short { background: var(--panel); border: 2px solid var(--gold); border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 1px #000, 0 10px 40px #0008; }
@@ -145,8 +150,8 @@ h2 { font-size: clamp(24px, 2.8vw, 34px); margin: 0; }
 .popular li::before {
   content: counter(rank); position: absolute; z-index: 2; top: 6px; left: 12px;
   font: italic 900 40px/1 var(--font); color: var(--yellow);
-  -webkit-text-stroke: 2px var(--brown); paint-order: stroke fill;
-  text-shadow: 0 3px 0 var(--brown3d), 0 4px 0 var(--brown), 0 0 18px #000;
+  -webkit-text-stroke: 2px var(--outline); paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--outline3d), 0 4px 0 var(--outline), 0 0 18px #000;
 }
 .popular .thumb { aspect-ratio: 16/9; }
 .popular .info { padding: 12px 14px 14px; }
@@ -212,7 +217,7 @@ dialog::backdrop { background: #000000e0; backdrop-filter: blur(4px); }
 .tier { background: var(--panel); border: 2px solid var(--gold); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
 .tier.top-tier { border-color: var(--yellow); box-shadow: 0 0 28px #ffd21f26; }
 .tier-tag { margin: 0; color: var(--muted); font: italic 700 12px var(--font); text-transform: uppercase; letter-spacing: .08em; }
-.tier h3, .way h3 { margin: 0; font: italic 900 26px var(--font); text-transform: uppercase; color: var(--yellow); -webkit-text-stroke: 1px var(--brown); paint-order: stroke fill; }
+.tier h3, .way h3 { margin: 0; font: italic 900 26px var(--font); text-transform: uppercase; color: var(--yellow); -webkit-text-stroke: 1px var(--outline); paint-order: stroke fill; }
 .way h3 { font-size: 18px; }
 .price { margin: 0; font: italic 900 30px var(--font); color: var(--text); }
 .price span { font-size: 14px; color: var(--muted); margin-left: 4px; }
