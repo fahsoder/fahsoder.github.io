@@ -442,7 +442,7 @@
       "published": "2026-11-25T15:00:38+00:00",
       "updated": "2026-11-28T21:56:17+00:00",
       "description": "No WoW Forever, a Sentinela de Obsidiana, em Uldaman, ficava logo na entrada dos fundos e podia ser morta sozinho em menos de 5 minutos, com media de 1,77 de ouro por run vendendo os itens azuis. Primeiro, num hotfix que a Blizzard nao anunciou, ela parou de dropar os itens azuis",
-      "views": 2023,
+      "views": 2028,
       "likes": 51,
       "type": "short"
     },
@@ -462,7 +462,7 @@
       "published": "2026-11-27T22:45:16+00:00",
       "updated": "2026-11-30T23:36:10+00:00",
       "description": "Profissões no WoW Forever: qual escolher pra upar, pra fazer ouro, pra raide e pra PvP. Neste guia eu passo pelas 12 profissões e mostro o que mudou em relação ao Classic, como upar cada uma do 1 ao 300, o que vale fabricar no fim de jogo e como fazer ouro com cada uma.\n\nTem muit",
-      "views": 17862,
+      "views": 17863,
       "likes": 603,
       "type": "video",
       "popularRank": 2
@@ -484,8 +484,8 @@
       "published": "2026-12-01T23:30:10+00:00",
       "updated": "2026-12-05T14:07:17+00:00",
       "description": "WoW Forever: ganhe ouro quase sem esforço com 3 profissões que trabalham por você, só apertando um botão a cada poucos dias.\nGuia completo dos tempos de recarga de 47, 71 e 95 horas: o que é, quanto rende, nível de profissão, onde pegar a receita, de onde vem cada material e como",
-      "views": 9501,
-      "likes": 311,
+      "views": 9505,
+      "likes": 312,
       "type": "video",
       "popularRank": 10
     },
@@ -576,7 +576,7 @@
       "published": "2026-12-10T16:00:02+00:00",
       "updated": "2026-12-12T03:55:08+00:00",
       "description": "WoW Forever: os 18 sets de tier das raides (Profundezas Tumulares, Pico Hyjal e Covil de Onyxia), classe por classe, com os bônus de 3 e 5 peças e o que cada um muda no seu jogo. Já com as mudanças de 10/12: o bônus de 4 peças agora também dá +24 de poder de ataque ou +14 de dano",
-      "views": 3902,
+      "views": 3921,
       "likes": 97,
       "type": "video"
     },
@@ -586,7 +586,7 @@
       "published": "2026-12-12T15:00:21+00:00",
       "updated": "2026-12-12T15:00:22+00:00",
       "description": "WoW Forever: os livros da biblioteca, a pedido de um inscrito! Qualquer classe pode coletar os 38 livros espalhados pelo mundo e entregar ao bibliotecário da sua facção. A cada marco (10, 20, 25 e 35 livros) você libera uma recompensa: colar, anel, arma/escudo/mão secundária e it",
-      "views": 4367,
+      "views": 4398,
       "likes": 163,
       "type": "video"
     },
@@ -606,10 +606,20 @@
       "published": "2026-12-13T15:00:17+00:00",
       "updated": "2026-12-14T07:40:35+00:00",
       "description": "Entregou um livro na biblioteca? O mago ganha a habilidade Estudar e sai com pergaminhos que só ele usa. \n\nOs outros pergaminhos e onde estão os livros: https://youtu.be/Mxcd7kOa2uI",
-      "views": 1499,
-      "likes": 35,
+      "views": 1508,
+      "likes": 36,
       "type": "short"
+    },
+    "LihZI5Q_QAk": {
+      "id": "LihZI5Q_QAk",
+      "title": "WoW Forever: os talentos ESSENCIAIS de cada classe (upar, PvP e raide)",
+      "published": "2026-12-14T15:00:25+00:00",
+      "updated": "2026-12-14T15:00:26+00:00",
+      "description": "Talentos do WoW Forever para as 9 classes: os talentos que mais fazem diferença para upar, para o PvP e para a raide, com a especialização que eu usaria em cada situação e as armadilhas que muita gente ainda pega. As árvores mudaram tanto no Forever que as builds do Classic não s",
+      "views": 0,
+      "likes": 0,
+      "type": "video"
     }
   },
-  "updatedAt": "2026-12-14T14:47:01.994Z"
+  "updatedAt": "2026-12-14T15:05:12.348Z"
 }
