@@ -229,3 +229,17 @@ dialog::backdrop { background: #000000e0; backdrop-filter: blur(4px); }
 .way p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
 .way .btn { align-self: flex-start; margin-top: 6px; }
 .home-ultimo .feature{max-width:880px;margin:0 auto}
+
+/* loading do O MURLOC: o murloc nadando com bolhas */
+.mloading{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 12px;text-align:center;color:var(--muted)}
+.mloading .ml-nad{position:relative;width:84px;height:84px}
+.mloading .ml-nad img{width:72px;height:72px;margin:6px;border-radius:50%;filter:drop-shadow(0 0 14px rgba(255,210,31,.55));animation:ml-nada 1.6s ease-in-out infinite}
+.mloading .ml-nad i{position:absolute;bottom:50%;width:9px;height:9px;border-radius:50%;border:2px solid #9fd6e6;opacity:0;animation:ml-bolha 2.1s ease-in infinite}
+.mloading .ml-nad i:nth-child(2){left:6px;animation-delay:.2s}.mloading .ml-nad i:nth-child(3){left:38px;width:7px;height:7px;animation-delay:.9s}.mloading .ml-nad i:nth-child(4){right:2px;animation-delay:1.5s}
+.mloading b{font:italic 900 18px var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--yellow)}
+.mloading b::after{content:"";display:inline-block;width:1.4em;text-align:left;animation:ml-pts 1.2s steps(4,end) infinite}
+.mloading small{font-size:13px}
+@keyframes ml-nada{0%,100%{transform:translate(-6px,3px) rotate(-8deg)}50%{transform:translate(6px,-5px) rotate(8deg)}}
+@keyframes ml-bolha{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-62px) scale(1.2);opacity:0}}
+@keyframes ml-pts{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+@media (prefers-reduced-motion:reduce){.mloading .ml-nad img,.mloading .ml-nad i,.mloading b::after{animation:none}.mloading .ml-nad i{display:none}}

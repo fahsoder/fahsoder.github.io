@@ -83,6 +83,7 @@
     D.classes[nomes[cls]].especs.forEach((e) => { if (!valido(e)) pts = {}; });
   }
 
+  $("#tc-arvores").innerHTML = '<div class="mloading" role="status"><div class="ml-nad"><img src="../../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Carregando as árvores de talento</small></div>';
   fetch("../../data/arvores.json").then((r) => r.json()).then((d) => {
     D = d; nomes = Object.keys(d.classes); cls = 0;
     nomes.forEach((nm, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tc-cls"; b.dataset.c = nm; b.textContent = nm; b.style.setProperty("--cc", COR[nm]);

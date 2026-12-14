@@ -8,6 +8,7 @@
   const DIR = ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2", "OFF_HAND", "RANGED"];
   const $ = (id) => document.getElementById(id);
   const form = $("form"), inpNome = $("nome"), selReg = $("regiao"), info = $("info"), saida = $("saida");
+  const carregando = (msg) => { const d = document.createElement("div"); d.className = "mloading"; d.setAttribute("role", "status"); d.innerHTML = '<div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small></small>'; d.querySelector("small").textContent = msg; return d; };
   let atual = null; // { c, imgs }
 
   function h(tag, attrs, ...kids) {
@@ -248,7 +249,7 @@
   form.after(recBox); desenharRec(); trazerRec();
   // ---- interface
   async function desenharResultado(c) {
-    saida.replaceChildren(h("p", { class: "ar-muted" }, "Carregando imagens…"));
+    saida.replaceChildren(carregando("Montando o personagem em 3D"));
     try { await Promise.all([document.fonts.load("italic 900 64px 'Exo 2'"), document.fonts.load("700 20px 'Exo 2'"), document.fonts.load("500 16px 'Exo 2'")]); } catch (e) {}
     const render = await carregar(c.render);
     const icones = {}; await Promise.all(c.equipamento.map(async (i) => { icones[i.slot] = await carregar(i.icone); }));
@@ -286,7 +287,7 @@
   }
   async function buscar(nome, regiao) {
     nome = nome.trim(); if (!nome) return;
-    info.textContent = "Buscando na Battle.net…"; saida.replaceChildren(); form.querySelector("button").disabled = true;
+    info.textContent = ""; saida.replaceChildren(carregando("Buscando na Battle.net")); form.querySelector("button").disabled = true;
     try {
       const r = await fetch(`${ARMORY}?nome=${encodeURIComponent(nome)}&regiao=${regiao}`), j = await r.json();
       if (!r.ok) { info.textContent = j.msg || "Não consegui buscar esse personagem."; return; }

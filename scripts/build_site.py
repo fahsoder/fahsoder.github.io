@@ -204,7 +204,7 @@ def build_guias():
       <p class="lead">Ferramentas e listas pra decidir rápido antes de logar, feitas pelo canal O MURLOC com base nos anúncios da Blizzard e nos dados do jogo.</p></section>
     <section class="block"><div class="tools">{c}</div></section>
     <section class="block" id="raide"><div class="block-head"><h2>Planejador de raide <span class="hint">para membros do clube</span></h2></div>
-      <div id="membros" data-ferramentas="raide"><p class="ar-muted">Carregando…</p></div></section>
+      <div id="membros" data-ferramentas="raide"><div class="mloading" role="status" aria-live="polite"><div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Abrindo a área de membros</small></div></div></section>
     <script src="../membros/gate.js"></script>"""
     (R / "guias").mkdir(exist_ok=True)
     (R / "guias" / "index.html").write_text(page("Guias do WoW Forever — O MURLOC", "Guias e ferramentas do WoW Forever: profissões, classes, talentos e addons.", "guias/", body, 1, ads=False,
