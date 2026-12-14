@@ -46,13 +46,40 @@
     for (const p of palavras) { const t = l ? l + " " + p : p; if (ctx.measureText(t).width > larg && l) { linhas.push(l); l = p; } else l = t; }
     if (l) linhas.push(l); return linhas;
   }
-  function fundo(ctx, W, H) {
+  // ---- temas por classe: cores do fundo + particulas animadas no palco
+  const TEMAS = {
+    guerrei: { c: ["#7a1d12", "#2a0d0a", "#0c0504"], borda: "#e0562f", part: "255,140,60", modo: "sobe", n: 70, tam: 3 },
+    paladin: { c: ["#b78a2a", "#5a3a64", "#150a1c"], borda: "#f6d77a", part: "255,236,170", modo: "sobe", n: 55, tam: 3, raios: true },
+    cacador: { c: ["#1f5a2b", "#10301a", "#06110a"], borda: "#7bc65a", part: "190,255,120", modo: "vaga", n: 45, tam: 3 },
+    ladin: { c: ["#5a5a1a", "#1c2a2a", "#070b0b"], borda: "#ffe14a", part: "255,225,90", modo: "fumaca", n: 40, tam: 5 },
+    sacerdo: { c: ["#7f93b8", "#2b3a58", "#0a0f1c"], borda: "#ffffff", part: "255,255,255", modo: "sobe", n: 60, tam: 2.5 },
+    xama: { c: ["#0b5a8e", "#0a2a52", "#040c1a"], borda: "#3ac8ff", part: "120,220,255", modo: "cai", n: 50, tam: 2, raio: true },
+    mag: { c: ["#2b52c9", "#3a1a6b", "#08071a"], borda: "#8fb8ff", part: "170,200,255", modo: "vaga", n: 70, tam: 2.5, estrelas: true },
+    brux: { c: ["#4a1a78", "#1b3a12", "#0a0612"], borda: "#9cff4a", part: "150,255,70", modo: "sobe", n: 60, tam: 3 },
+    druid: { c: ["#8a4a12", "#1f4a24", "#0a1408"], borda: "#ffa23a", part: "255,190,90", modo: "cai", n: 45, tam: 4 },
+  };
+  const PADRAO = { c: ["#14606f", "#0a2f3b", "#05121a"], borda: "#c99a2e", part: "255,255,255", modo: "sobe", n: 40, tam: 3 };
+  function tema(c) {
+    const k = String(c.classe || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    for (const [pre, t] of Object.entries(TEMAS)) if (k.startsWith(pre)) return t;
+    return PADRAO;
+  }
+  function pontosFixos(ctx, W, H, t) { // particulas paradas para a foto baixada
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 977) % W, y = (i * 613 + i * i * 7) % H, r = 2 + ((i * 37) % 6);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+      g.addColorStop(0, `rgba(${t.part},.55)`); g.addColorStop(1, `rgba(${t.part},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 7); ctx.fill();
+    }
+    if (t.raios) for (let i = 0; i < 4; i++) { ctx.fillStyle = "rgba(255,240,190,.07)"; ctx.beginPath(); const x = W * (0.2 + i * 0.2); ctx.moveTo(x, 0); ctx.lineTo(x + 120, 0); ctx.lineTo(x - 260, H); ctx.lineTo(x - 420, H); ctx.fill(); }
+  }
+  function fundo(ctx, W, H, t) {
+    t = t || PADRAO;
     const g = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.5, Math.max(W, H) * 0.7);
-    g.addColorStop(0, "#14606f"); g.addColorStop(0.55, "#0a2f3b"); g.addColorStop(1, "#05121a");
+    g.addColorStop(0, t.c[0]); g.addColorStop(0.55, t.c[1]); g.addColorStop(1, t.c[2]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(255,255,255,.05)";
-    for (let i = 0; i < 40; i++) { const r = 3 + ((i * 37) % 9), x = (i * 977) % W, y = (i * 613) % H; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = "#c99a2e"; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+    pontosFixos(ctx, W, H, t);
+    ctx.strokeStyle = t.borda; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
   }
   function titulo(ctx, c, W) {
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
@@ -91,7 +118,7 @@
     const [esq, dir] = ordenar(c.equipamento), n = Math.max(esq.length, dir.length);
     const W = 1600, H = 1000, top = 160, passo = Math.min(86, (H - top - 50) / n), T = 62;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
-    fundo(ctx, W, H); titulo(ctx, c, W);
+    fundo(ctx, W, H, tema(c)); titulo(ctx, c, W);
     renderCentro(ctx, imgs.render, 540, top, W - 1080, H - top - 50);
     const col = (lista, x) => lista.forEach((i, k) => {
       const y = top + k * passo;
@@ -122,7 +149,7 @@
     const altura = (ms) => ms.reduce((a, x) => a + Math.max(x.h, T + 8) + gap, 0);
     const W = 2640, H = Math.max(1150, top + Math.max(altura(mE), altura(mD)) + 50);
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
-    fundo(ctx, W, H); titulo(ctx, c, W);
+    fundo(ctx, W, H, tema(c)); titulo(ctx, c, W);
     renderCentro(ctx, imgs.render, 40 + COLW + 20, top, W - 2 * (40 + COLW + 20), H - top - 60);
     const col = (lista, ms, x) => { let y = top; lista.forEach((i, k) => {
       const t = ms[k], hh = Math.max(t.h, T + 8);
@@ -136,6 +163,56 @@
     }); };
     col(esq, mE, 40); col(dir, mD, W - 40 - COLW);
     marca(ctx, W, H); return cv;
+  }
+
+
+  // ---- palco ao vivo: fundo animado da classe + render + itens clicaveis (Wowhead)
+  function animar(cv, t) {
+    const ctx = cv.getContext("2d"); let W = 0, H = 0, raf = 0, visivel = true, flash = 0;
+    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ps = Array.from({ length: t.n }, () => ({ x: Math.random(), y: Math.random(), v: 0.0004 + Math.random() * 0.0012, r: 0.5 + Math.random(), f: Math.random() * 6.28, d: Math.random() < 0.5 ? -1 : 1 }));
+    const ajustar = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.max(1, r.width * d | 0); H = cv.height = Math.max(1, r.height * d | 0); };
+    const quadro = (ts) => {
+      raf = requestAnimationFrame(quadro); if (!visivel) return;
+      ctx.clearRect(0, 0, W, H); const u = W / 900;
+      if (t.raios) for (let i = 0; i < 4; i++) { const x = W * (0.15 + i * 0.22), a = 0.05 + 0.04 * Math.sin(ts / 1700 + i * 1.7); ctx.fillStyle = `rgba(255,240,190,${a})`; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 90 * u, 0); ctx.lineTo(x - 230 * u, H); ctx.lineTo(x - 350 * u, H); ctx.fill(); }
+      for (const p of ps) {
+        if (t.modo === "sobe") { p.y -= p.v; p.x += Math.sin(ts / 1500 + p.f) * 0.0004; if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); } }
+        else if (t.modo === "cai") { p.y += p.v * 1.2; p.x += Math.sin(ts / 900 + p.f) * 0.0009 * p.d; if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); } }
+        else if (t.modo === "fumaca") { p.x += p.v * 0.6 * p.d; p.y += Math.sin(ts / 2000 + p.f) * 0.0003; if (p.x > 1.1) p.x = -0.1; if (p.x < -0.1) p.x = 1.1; }
+        else { p.x += Math.sin(ts / 1100 + p.f) * 0.0007; p.y += Math.cos(ts / 1300 + p.f) * 0.0007; if (p.x < 0 || p.x > 1) p.x = Math.random(); if (p.y < 0 || p.y > 1) p.y = Math.random(); }
+        const al = t.modo === "vaga" || t.estrelas ? 0.3 + 0.5 * Math.abs(Math.sin(ts / 700 + p.f)) : 0.55, r = t.tam * p.r * u * (t.modo === "fumaca" ? 6 : 1.4);
+        const g = ctx.createRadialGradient(p.x * W, p.y * H, 0, p.x * W, p.y * H, r * 3);
+        g.addColorStop(0, `rgba(${t.part},${al})`); g.addColorStop(1, `rgba(${t.part},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, r * 3, 0, 7); ctx.fill();
+      }
+      if (t.raio) { // Xama: relampago de vez em quando
+        if (flash <= 0 && Math.random() < 0.004) flash = 1;
+        if (flash > 0) { ctx.strokeStyle = `rgba(180,235,255,${flash})`; ctx.lineWidth = 2.5 * u; ctx.beginPath(); let x = W * (0.25 + Math.random() * 0.5), y = 0; ctx.moveTo(x, y); while (y < H * 0.7) { x += (Math.random() - 0.5) * 70 * u; y += 36 * u; ctx.lineTo(x, y); } ctx.stroke(); ctx.fillStyle = `rgba(150,220,255,${flash * 0.12})`; ctx.fillRect(0, 0, W, H); flash -= 0.08; }
+      }
+    };
+    ajustar(); addEventListener("resize", ajustar);
+    new IntersectionObserver((e) => { visivel = e[0].isIntersecting; }).observe(cv);
+    if (reduz) { ctx.clearRect(0, 0, W, H); pontosFixos(ctx, W, H, t); } else raf = requestAnimationFrame(quadro);
+  }
+  function palco(c, imgs) {
+    const t = tema(c), [esq, dir] = ordenar(c.equipamento);
+    const slot = (i, lado) => h("a", { class: "ar-slot " + lado, href: "https://www.wowhead.com/forever/item=" + i.id, target: "_blank", rel: "noopener", title: "Abrir " + i.nome + " no Wowhead" },
+      h("img", { src: i.icone, alt: "", width: 48, height: 48, loading: "lazy", style: "border-color:" + (COR[i.qualidade] || "#fff") }),
+      h("span", { class: "ar-st" }, h("b", { style: "color:" + (COR[i.qualidade] || "#fff") }, i.nome), h("small", {}, i.slotNome)),
+      h("div", { class: "ar-tip" }, i.linhas.map(([tx, k], n) => h("div", { style: "color:" + (n === 0 ? (COR[i.qualidade] || "#fff") : (TXT[k] || "#fff")) + (n === 0 ? ";font-weight:800" : "") }, tx)), h("div", { class: "ar-wh" }, "Clique para abrir no Wowhead")));
+    const cvChar = document.createElement("canvas");
+    if (imgs.render) { const b = caixa(imgs.render); cvChar.width = b.w; cvChar.height = b.h; cvChar.getContext("2d").drawImage(imgs.render, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); }
+    cvChar.className = "ar-pchar";
+    const fx = document.createElement("canvas"); fx.className = "ar-fx";
+    const el = h("div", { class: "ar-palco", style: `--c0:${t.c[0]};--c1:${t.c[1]};--c2:${t.c[2]};--cb:${t.borda}` },
+      fx,
+      h("div", { class: "ar-pnome" }, h("h2", {}, c.nome + " " + c.sobrenome), h("p", {}, `Nível ${c.nivel} · ${c.raca} ${c.classe}${c.guilda ? " · <" + c.guilda + ">" : ""}`)),
+      h("div", { class: "ar-pcol" }, esq.map((i) => slot(i, "e"))),
+      h("div", { class: "ar-pcentro" }, cvChar),
+      h("div", { class: "ar-pcol" }, dir.map((i) => slot(i, "d"))));
+    requestAnimationFrame(() => animar(fx, t));
+    return el;
   }
 
   // ---- interface
@@ -165,11 +242,12 @@
     const profs = (c.profissoes || []).map((p) => h("div", {}, h("div", { class: "ar-muted" }, `${p.nome}: ${p.nivel}/${p.max}`), h("div", { class: "ar-bar" }, h("i", { style: `width:${p.max ? Math.round((p.nivel / p.max) * 100) : 0}%` }))));
     const tal = (c.talentos || []).map((t) => `${t.pontos} em ${t.arvore}`).join(", ") || "—";
     saida.replaceChildren(
-      h("div", { class: "ar-card" },
+      palco(c, atual.imgs),
+      h("div", { class: "ar-card" }, h("h3", {}, "Foto para baixar"),
         h("div", { class: "ar-row" }, h("label", { class: "ar-check" }, chk, "Mostrar tooltips dos itens"),
           h("button", { class: "ar-btn", onclick: baixar }, "Baixar foto"), h("button", { class: "ar-btn sec", onclick: copiar }, "Copiar imagem"), h("button", { class: "ar-btn sec", onclick: link }, "Copiar link"), msg),
         preview,
-        h("p", { class: "ar-muted" }, `Região ${c.regiao.toUpperCase()} · dados de quando o personagem deslogou pela última vez (${login}) · talentos: ${tal}. O render 3D é o oficial da Battle.net.`)),
+        h("p", { class: "ar-muted" }, `Região ${c.regiao.toUpperCase()} · dados de quando o personagem deslogou pela última vez (${login}) · talentos: ${tal}. O render 3D é o oficial da Battle.net. Passe o mouse nos itens para ver o tooltip e clique para abrir no Wowhead.`)),
       h("div", { class: "ar-grid" },
         h("div", { class: "ar-card", style: "overflow-x:auto" }, h("h3", {}, "Equipamento"), h("table", { class: "ar-table" }, h("tbody", {}, rows))),
         h("div", { class: "ar-card" }, h("h3", {}, "Profissões"), profs.length ? profs : h("p", { class: "ar-muted" }, "Nenhuma profissão."),
@@ -189,5 +267,5 @@
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); buscar(inpNome.value, selReg.value); });
   const q = new URLSearchParams(location.search);
-  if (q.get("nome")) { inpNome.value = q.get("nome"); if (q.get("regiao") === "us") selReg.value = "us"; buscar(inpNome.value, selReg.value); }
+  if (q.get("nome")) { inpNome.value = q.get("nome"); if (q.get("regiao") === "eu") selReg.value = "eu"; buscar(inpNome.value, selReg.value); }
 })();
