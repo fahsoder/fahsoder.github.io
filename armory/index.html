@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Armory do WoW Forever: veja e baixe a foto do seu personagem — O MURLOC</title>
+  <meta name="description" content="Busque seu personagem do WoW Forever pelo nome, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens." />
+  <meta property="og:title" content="Armory do WoW Forever — O MURLOC" />
+  <meta property="og:description" content="Render 3D do seu personagem do WoW Forever e foto para baixar, com ou sem tooltips dos itens." />
+  <meta property="og:image" content="../assets/og.jpg" />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="icon" href="../assets/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../tools.css" />
+  <link rel="stylesheet" href="armory.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../"><img src="../assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
+    <nav><a href="../guias/">Guias</a><a href="../classes/">Classes</a><a href="../talentos/">Talentos</a><a href="../addons/">Addons</a><a href="./">Armory</a><a href="../membros/">Membros</a><a href="../videos/">Vídeos</a><a href="../#apoie">Apoie</a></nav>
+    <a class="btn sub" href="https://www.youtube.com/@omurloc?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
+  </header>
+  <main class="tool">
+    <section class="tool-head">
+      <p class="kicker">Armory · WoW Forever</p>
+      <h1>Armory do WoW Forever</h1>
+      <p class="lead">Digite o nome do seu personagem e veja o render 3D com o equipamento. Depois baixe a foto, com ou sem os tooltips dos itens, para postar no Discord ou nas redes.</p>
+    </section>
+    <section class="block">
+      <form id="form" class="ar-card">
+        <div class="ar-row">
+          <input id="nome" type="text" placeholder="Nome e sobrenome (ex.: Ai Orc)" autocomplete="off" spellcheck="false" />
+          <label>Região <select id="regiao"><option value="eu">Europa (EU)</option><option value="us">Américas (US)</option></select></label>
+          <button class="ar-btn" type="submit">Buscar</button>
+        </div>
+        <p class="ar-muted">No Forever o personagem é só nome e sobrenome, não existe reino. Precisa ter nível 10 ou mais, e os dados só atualizam depois que o personagem desloga.</p>
+        <p id="info" class="ar-muted"></p>
+      </form>
+      <div id="saida"></div>
+    </section>
+  </main>
+  <footer>
+    <span class="brand-text">O MURLOC</span>
+    <p><a href="../">Início</a> · <a href="../guias/">Guias</a> · <a href="../classes/">Classes</a> · <a href="../videos/">Vídeos</a> · <a href="../sobre/">Sobre</a> · <a href="../privacidade/">Privacidade</a></p>
+    <p class="muted">Dados e imagens da Battle.net, consultados na hora. O MURLOC é um projeto de fã, sem ligação com a Blizzard Entertainment.</p>
+  </footer>
+  <script src="armory.js"></script>
+</body>
+</html>
