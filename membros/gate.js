@@ -1,9 +1,10 @@
-// Porta da area de membros: abre o pacote criptografado com o codigo do mes (tudo no navegador; nada de login).
+// Porta da area de membros: abre o pacote criptografado com o codigo do mes (tudo no navegador).
+// Login com Google (so identificacao basica) serve para LEMBRAR que a pessoa ja digitou o codigo do mes.
 (function () {
   const root = document.getElementById("membros");
-  const KEY = "murloc_codigo";
-  const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const KEY = "murloc_codigo", SES = "murloc_sessao";
   const WORKER = "https://omurloc-armory.fahsoder.workers.dev/";
+  const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
   const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   let pacote = null;
 
@@ -17,19 +18,23 @@
     const txt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(pacote.iv) }, key, un64(pacote.ct));
     return JSON.parse(new TextDecoder().decode(txt));
   }
+  const api = async (rota, corpo) => {
+    try { const r = await fetch(WORKER + rota, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {}); return await r.json(); } catch (e) { return null; }
+  };
 
   function iniciar(p) {
     root.replaceChildren();
     const st = document.createElement("style"); st.textContent = p.css; document.head.append(st);
     const sair = document.createElement("button");
-    sair.className = "mb-btn sm mb-sair"; sair.textContent = "Trocar código";
-    sair.onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+    sair.className = "mb-btn sm mb-sair"; sair.textContent = "Sair";
+    sair.onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem(SES); location.reload(); };
     root.append(sair);
     new Function("dados", "root", p.js)(p.dados, root);
   }
 
   function portao(msgInicial) {
     root.replaceChildren();
+    const sessao = localStorage.getItem(SES);
     const box = document.createElement("div"); box.className = "mb-card mb-gate";
     box.innerHTML = '<h3>Entrar na área de membros</h3><p class="mb-muted">Digite o código do mês. Quem é membro do clube do canal encontra ele no post exclusivo para membros no YouTube. No mês de lançamento o código é aberto para todo mundo, veja no canal.</p>';
     const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "CÓDIGO DO MÊS"; inp.autocomplete = "off"; inp.spellcheck = false;
@@ -40,30 +45,39 @@
       btn.disabled = true; err.textContent = "Abrindo…";
       let p = null; try { p = await abrir(inp.value); } catch (e) { err.textContent = "Não consegui carregar a área de membros. Tente de novo."; btn.disabled = false; return; }
       if (!p) { err.textContent = "Código incorreto ou de um mês anterior."; btn.disabled = false; return; }
-      localStorage.setItem(KEY, inp.value); iniciar(p);
+      localStorage.setItem(KEY, inp.value);
+      if (sessao) await api("resgatar", { s: sessao, codigo: inp.value }); // lembra no login: nao precisa digitar de novo
+      iniciar(p);
     };
     btn.onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); };
+    const dica = document.createElement("p"); dica.className = "mb-muted";
+    if (sessao) dica.textContent = "Você está conectado com o Google. Depois de digitar o código uma vez, ele fica lembrado e você entra direto, em qualquer aparelho, até o código mudar.";
+    else dica.textContent = "Dica: entre com o Google antes de digitar o código. Assim ele fica lembrado na sua conta e você não precisa digitar de novo, nem trocando de aparelho. O site só usa um identificador anônimo da conta, sem nome, e-mail ou foto.";
+    const g = document.createElement("button"); g.className = "mb-btn"; g.style.margin = "0 8px 8px 0"; g.textContent = "Entrar com Google";
+    g.onclick = () => { location.href = WORKER + "login?ret=" + encodeURIComponent(location.origin + location.pathname); };
     const links = document.createElement("p"); links.className = "mb-muted";
     links.innerHTML = 'Ainda não é membro? <a href="https://www.youtube.com/@omurloc/join" target="_blank" rel="noopener">Virar membro no YouTube</a> (a partir de R$ 3,99 por mês).';
-    const yt = document.createElement("button"); yt.className = "mb-btn"; yt.style.margin = "0 8px 0 0"; yt.textContent = "Entrar com YouTube";
-    yt.onclick = () => { location.href = WORKER + "login?ret=" + encodeURIComponent(location.origin + location.pathname); };
-    const dica = document.createElement("p"); dica.className = "mb-muted";
-    dica.textContent = "Se você é membro do clube, o botão confere sua assinatura no YouTube e abre a área sozinho. O site só lê o seu canal naquele instante e não guarda nada.";
-    box.append(yt, dica, document.createElement("hr"), inp, btn, err, links); root.append(box);
+    box.append(...(sessao ? [] : [g]), dica, inp, btn, err, links); root.append(box);
   }
 
   (async function () {
-    const m = /#acesso=([^&]*)/.exec(location.hash);
-    if (m) { // volta do login com YouTube
+    const m = /#sessao=([^&]*)/.exec(location.hash);
+    if (m) { // voltou do login com Google
       const hash0 = location.hash; history.replaceState(null, "", location.pathname + location.search);
-      const v = decodeURIComponent(m[1]); const dm = /[&]d=([^&]*)/.exec(hash0); const det = dm ? " (detalhe: " + decodeURIComponent(dm[1]) + ")" : "";
-      if (v === "nao-membro") return portao("Esse canal não está na lista de membros. Vire membro no YouTube e tente de novo, ou use o código do mês.");
-      if (v === "erro") return portao("Não consegui conferir agora. Tente de novo ou use o código do mês." + det);
-      try { const p = await abrir(v); if (p) { localStorage.setItem(KEY, v); return iniciar(p); } } catch (e) {}
-      return portao("Você é membro, mas o código do mês ainda não foi atualizado. Avise o canal.");
+      const v = decodeURIComponent(m[1]); const dm = /[&]d=([^&]*)/.exec(hash0);
+      if (v === "erro") return portao("Não consegui entrar com o Google agora. Tente de novo ou use só o código." + (dm ? " (detalhe: " + decodeURIComponent(dm[1]) + ")" : ""));
+      localStorage.setItem(SES, v);
     }
-    const salvo = localStorage.getItem(KEY);
-    if (salvo) { try { const p = await abrir(salvo); if (p) return iniciar(p); } catch (e) {} localStorage.removeItem(KEY); return portao("O código mudou. Digite o código do mês atual."); }
+    const sessao = localStorage.getItem(SES), salvo = localStorage.getItem(KEY);
+    if (sessao) { // a conta ja digitou o codigo deste mes?
+      const r = await api("acesso?s=" + encodeURIComponent(sessao));
+      if (r && r.ok) { try { const p = await abrir(r.codigo); if (p) { localStorage.setItem(KEY, r.codigo); return iniciar(p); } } catch (e) {} }
+      if (r && r.erro === "sessao") localStorage.removeItem(SES);
+    }
+    if (salvo) {
+      try { const p = await abrir(salvo); if (p) { const s2 = localStorage.getItem(SES); if (s2) api("resgatar", { s: s2, codigo: salvo }); return iniciar(p); } } catch (e) {}
+      localStorage.removeItem(KEY); return portao("O código mudou. Digite o código do mês atual.");
+    }
     portao();
   })();
 })();
