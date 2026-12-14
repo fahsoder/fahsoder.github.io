@@ -3,6 +3,7 @@
   const root = document.getElementById("membros");
   const KEY = "murloc_codigo";
   const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const WORKER = "https://omurloc-armory.fahsoder.workers.dev/";
   const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   let pacote = null;
 
@@ -44,10 +45,23 @@
     btn.onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); };
     const links = document.createElement("p"); links.className = "mb-muted";
     links.innerHTML = 'Ainda não é membro? <a href="https://www.youtube.com/@omurloc/join" target="_blank" rel="noopener">Virar membro no YouTube</a> (a partir de R$ 3,99 por mês).';
-    box.append(inp, btn, err, links); root.append(box);
+    const yt = document.createElement("button"); yt.className = "mb-btn"; yt.style.margin = "0 8px 0 0"; yt.textContent = "Entrar com YouTube";
+    yt.onclick = () => { location.href = WORKER + "login?ret=" + encodeURIComponent(location.origin + location.pathname); };
+    const dica = document.createElement("p"); dica.className = "mb-muted";
+    dica.textContent = "Se você é membro do clube, o botão confere sua assinatura no YouTube e abre a área sozinho. O site só lê o seu canal naquele instante e não guarda nada.";
+    box.append(yt, dica, document.createElement("hr"), inp, btn, err, links); root.append(box);
   }
 
   (async function () {
+    const m = /#acesso=([^&]*)/.exec(location.hash);
+    if (m) { // volta do login com YouTube
+      history.replaceState(null, "", location.pathname + location.search);
+      const v = decodeURIComponent(m[1]);
+      if (v === "nao-membro") return portao("Esse canal não está na lista de membros. Vire membro no YouTube e tente de novo, ou use o código do mês.");
+      if (v === "erro") return portao("Não consegui conferir agora. Tente de novo ou use o código do mês.");
+      try { const p = await abrir(v); if (p) { localStorage.setItem(KEY, v); return iniciar(p); } } catch (e) {}
+      return portao("Você é membro, mas o código do mês ainda não foi atualizado. Avise o canal.");
+    }
     const salvo = localStorage.getItem(KEY);
     if (salvo) { try { const p = await abrir(salvo); if (p) return iniciar(p); } catch (e) {} localStorage.removeItem(KEY); return portao("O código mudou. Digite o código do mês atual."); }
     portao();
