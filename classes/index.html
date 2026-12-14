@@ -17,21 +17,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css" />
   <link rel="stylesheet" href="../tools.css" />
+  <link rel="stylesheet" href="../classes/classes.css" />
   
 </head>
-<body>
+<body class="cls-idx">
   <header class="top">
     <a class="brand" href="../"><img src="../assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
     <nav><a href="../guias/">Guias</a><a href="../armory/">Armory</a><a href="../videos/">Vídeos</a><a href="../#apoie">Apoie</a></nav>
     <a class="btn sub" href="https://www.youtube.com/@omurloc?sub_confirmation=1" target="_blank" rel="noopener">Inscrever-se</a>
   </header>
   <main class="tool">
-    <section class="tool-head">
+    <section class="cls-index">
       <p class="kicker">Classes · WoW Forever</p>
-      <h1>As 9 classes do WoW Forever</h1>
-      <p class="lead">Escolha sua classe para ver o conjunto de raide fabricado de cada especialização, a profissão que faz, os bônus e os conjuntos de masmorra que servem pra você enquanto upa.</p>
+      <h1>Escolha sua classe</h1>
+      <div class="picks"><a class="pick" href="druida/" data-slug="druida" data-nome="Druida" data-info="Couro · 4 conjuntos de raide" style="--cc:#ff7d0a;--c0:#8a4a12;--c1:#1f4a24;--c2:#0a1408"><span class="pick-ic"><img src="../assets/classes/druid.jpg" alt="" width="96" height="96"></span><b>Druida</b><small>Couro</small></a><a class="pick" href="cacador/" data-slug="cacador" data-nome="Caçador" data-info="Malha · 1 conjunto de raide" style="--cc:#abd473;--c0:#1f5a2b;--c1:#10301a;--c2:#06110a"><span class="pick-ic"><img src="../assets/classes/hunter.jpg" alt="" width="96" height="96"></span><b>Caçador</b><small>Malha</small></a><a class="pick" href="mago/" data-slug="mago" data-nome="Mago" data-info="Tecido · 1 conjunto de raide" style="--cc:#69ccf0;--c0:#2b52c9;--c1:#3a1a6b;--c2:#08071a"><span class="pick-ic"><img src="../assets/classes/mage.jpg" alt="" width="96" height="96"></span><b>Mago</b><small>Tecido</small></a><a class="pick" href="paladino/" data-slug="paladino" data-nome="Paladino" data-info="Placa · 3 conjuntos de raide" style="--cc:#f58cba;--c0:#b78a2a;--c1:#5a3a64;--c2:#150a1c"><span class="pick-ic"><img src="../assets/classes/paladin.jpg" alt="" width="96" height="96"></span><b>Paladino</b><small>Placa</small></a><a class="pick" href="sacerdote/" data-slug="sacerdote" data-nome="Sacerdote" data-info="Tecido · 2 conjuntos de raide" style="--cc:#ffffff;--c0:#7f93b8;--c1:#2b3a58;--c2:#0a0f1c"><span class="pick-ic"><img src="../assets/classes/priest.jpg" alt="" width="96" height="96"></span><b>Sacerdote</b><small>Tecido</small></a><a class="pick" href="ladino/" data-slug="ladino" data-nome="Ladino" data-info="Couro · 1 conjunto de raide" style="--cc:#fff569;--c0:#5a5a1a;--c1:#1c2a2a;--c2:#070b0b"><span class="pick-ic"><img src="../assets/classes/rogue.jpg" alt="" width="96" height="96"></span><b>Ladino</b><small>Couro</small></a><a class="pick" href="xama/" data-slug="xama" data-nome="Xamã" data-info="Malha · 3 conjuntos de raide" style="--cc:#2f8cff;--c0:#0b5a8e;--c1:#0a2a52;--c2:#040c1a"><span class="pick-ic"><img src="../assets/classes/shaman.jpg" alt="" width="96" height="96"></span><b>Xamã</b><small>Malha</small></a><a class="pick" href="bruxo/" data-slug="bruxo" data-nome="Bruxo" data-info="Tecido · 1 conjunto de raide" style="--cc:#a58cff;--c0:#4a1a78;--c1:#1b3a12;--c2:#0a0612"><span class="pick-ic"><img src="../assets/classes/warlock.jpg" alt="" width="96" height="96"></span><b>Bruxo</b><small>Tecido</small></a><a class="pick" href="guerreiro/" data-slug="guerreiro" data-nome="Guerreiro" data-info="Placa · 2 conjuntos de raide" style="--cc:#e0a46a;--c0:#7a1d12;--c1:#2a0d0a;--c2:#0c0504"><span class="pick-ic"><img src="../assets/classes/warrior.jpg" alt="" width="96" height="96"></span><b>Guerreiro</b><small>Placa</small></a></div>
+      <p class="pick-info" id="pick-info" aria-live="polite">Toque em uma classe</p>
     </section>
-    <section class="block"><div class="tools"><a class="tool-card class-card" href="druida/"><img src="../assets/classes/druid.jpg" alt="" width="56" height="56"><div><h3>Druida</h3><p>Couro · tier set fabricado com Couraria · 4 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="cacador/"><img src="../assets/classes/hunter.jpg" alt="" width="56" height="56"><div><h3>Caçador</h3><p>Malha · tier set fabricado com Couraria · 1 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="mago/"><img src="../assets/classes/mage.jpg" alt="" width="56" height="56"><div><h3>Mago</h3><p>Tecido · tier set fabricado com Alfaiataria · 1 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="paladino/"><img src="../assets/classes/paladin.jpg" alt="" width="56" height="56"><div><h3>Paladino</h3><p>Placa · tier set fabricado com Ferraria · 3 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="sacerdote/"><img src="../assets/classes/priest.jpg" alt="" width="56" height="56"><div><h3>Sacerdote</h3><p>Tecido · tier set fabricado com Alfaiataria · 2 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="ladino/"><img src="../assets/classes/rogue.jpg" alt="" width="56" height="56"><div><h3>Ladino</h3><p>Couro · tier set fabricado com Couraria · 1 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="xama/"><img src="../assets/classes/shaman.jpg" alt="" width="56" height="56"><div><h3>Xamã</h3><p>Malha · tier set fabricado com Couraria · 3 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="bruxo/"><img src="../assets/classes/warlock.jpg" alt="" width="56" height="56"><div><h3>Bruxo</h3><p>Tecido · tier set fabricado com Alfaiataria · 1 conjunto(s) de raide</p></div></a><a class="tool-card class-card" href="guerreiro/"><img src="../assets/classes/warrior.jpg" alt="" width="56" height="56"><div><h3>Guerreiro</h3><p>Placa · tier set fabricado com Ferraria · 2 conjunto(s) de raide</p></div></a></div></section>
 
   </main>
   <footer>
@@ -40,6 +41,7 @@
     <p class="muted">O MURLOC é um projeto de fã, sem ligação com a Blizzard Entertainment.</p>
   </footer>
   <script src="../nav.js" defer></script>
+  <script src="../classes/classes.js" defer></script>
   
 </body>
 </html>

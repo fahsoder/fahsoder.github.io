@@ -10,6 +10,12 @@ PUB = "ca-pub-1590515754889833"
 CLASSES = [("Druida", "druida", "druid", "Couro"), ("Caçador", "cacador", "hunter", "Malha"), ("Mago", "mago", "mage", "Tecido"),
            ("Paladino", "paladino", "paladin", "Placa"), ("Sacerdote", "sacerdote", "priest", "Tecido"), ("Ladino", "ladino", "rogue", "Couro"),
            ("Xamã", "xama", "shaman", "Malha"), ("Bruxo", "bruxo", "warlock", "Tecido"), ("Guerreiro", "guerreiro", "warrior", "Placa")]
+# cor oficial da classe + gradiente do tema (igual ao palco do Armory)
+COR_CLASSE = {"druida": ("#ff7d0a", "#8a4a12", "#1f4a24", "#0a1408", "cai"), "cacador": ("#abd473", "#1f5a2b", "#10301a", "#06110a", "vaga"),
+              "mago": ("#69ccf0", "#2b52c9", "#3a1a6b", "#08071a", "vaga"), "paladino": ("#f58cba", "#b78a2a", "#5a3a64", "#150a1c", "sobe"),
+              "sacerdote": ("#ffffff", "#7f93b8", "#2b3a58", "#0a0f1c", "sobe"), "ladino": ("#fff569", "#5a5a1a", "#1c2a2a", "#070b0b", "vaga"),
+              "xama": ("#2f8cff", "#0b5a8e", "#0a2a52", "#040c1a", "cai"), "bruxo": ("#a58cff", "#4a1a78", "#1b3a12", "#0a0612", "sobe"),
+              "guerreiro": ("#e0a46a", "#7a1d12", "#2a0d0a", "#0c0504", "sobe")}
 TIPO = {"cloth": "Tecido", "leather": "Couro", "mail": "Malha", "plate": "Placa"}
 SET_CLASSE = {"The Elements": ["Xamã"], "Beaststalker Armor": ["Caçador"], "Shadowcraft Armor": ["Ladino"], "Wildheart Raiment": ["Druida"],
               "Vestments of the Devout": ["Sacerdote"], "Magister's Regalia": ["Mago"], "Dreadmist Raiment": ["Bruxo"], "Battlegear of Valor": ["Guerreiro"],
@@ -18,8 +24,9 @@ SLOT = {"head": "Cabeça", "shoulder": "Ombros", "chest": "Peito", "wrist": "Pul
         "finger": "Anel", "main hand": "Mão principal", "one-hand": "Uma mão", "two-hand": "Duas mãos", "off hand": "Mão secundária"}
 
 
-def page(title, desc, slug, body, depth, ads=True, nav_extra=""):
+def page(title, desc, slug, body, depth, ads=True, nav_extra="", css="", js="", bodycls="", bodystyle=""):
     up = "../" * depth
+    battr = (f' class="{bodycls}"' if bodycls else "") + (f' style="{bodystyle}"' if bodystyle else "")
     ad = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUB}" crossorigin="anonymous"></script>' if ads else ""
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -40,9 +47,10 @@ def page(title, desc, slug, body, depth, ads=True, nav_extra=""):
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{up}styles.css" />
   <link rel="stylesheet" href="{up}tools.css" />
+  {css}
   {ad}
 </head>
-<body>
+<body{battr}>
   <header class="top">
     <a class="brand" href="{up}"><img src="{up}assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
     <nav><a href="{up}guias/">Guias</a><a href="{up}armory/">Armory</a><a href="{up}videos/">Vídeos</a><a href="{up}#apoie">Apoie</a></nav>
@@ -57,6 +65,7 @@ def page(title, desc, slug, body, depth, ads=True, nav_extra=""):
     <p class="muted">O MURLOC é um projeto de fã, sem ligação com a Blizzard Entertainment.</p>
   </footer>
   <script src="{up}nav.js" defer></script>
+  {js}
   {"<script>document.querySelectorAll('.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})</script>" if ads else ""}
 </body>
 </html>
@@ -74,56 +83,92 @@ def nav_extra():
     return s
 
 
+def tabs_html(abas):
+    return '<div class="cls-tabs" role="tablist">' + "".join(
+        f'<button type="button" class="cls-tab{" on" if i == 0 else ""}" data-t="{k}" role="tab"><span class="ti">{ic}</span><span>{E(nm)}</span></button>'
+        for i, (k, ic, nm) in enumerate(abas)) + "</div>"
+
+
 def build_classes():
     raide = json.load(open(R / "data" / "conjuntos_raide.json", encoding="utf-8"))
     masm = json.load(open(R / "data" / "conjuntos_masmorra.json", encoding="utf-8"))
     tal = json.load(open(R / "data" / "talentos.json", encoding="utf-8")) if (R / "data" / "talentos.json").exists() else {}
+    arv = json.load(open(R / "data" / "arvores.json", encoding="utf-8"))["classes"]
+    idx_calc = {n: i for i, n in enumerate(arv)}
+    CSS = '<link rel="stylesheet" href="{up}classes/classes.css" />'
+    JS = '<script src="{up}classes/classes.js" defer></script>'
     cards = ""
     for nome, slug, en, arm in CLASSES:
         r = raide["classes"][nome]
-        cards += f'<a class="tool-card class-card" href="{slug}/"><img src="../assets/classes/{en}.jpg" alt="" width="56" height="56"><div><h3>{E(nome)}</h3><p>{arm} · tier set fabricado com {r["prof"]} · {len(r["sets"])} conjunto(s) de raide</p></div></a>'
-        # ---- pagina da classe
-        b = f"""    <section class="tool-head">
-      <p class="kicker">Classe · WoW Forever</p>
-      <h1><img class="h1-ic" src="../../assets/classes/{en}.jpg" alt="" width="64" height="64">{E(nome)} no WoW Forever</h1>
-      <p class="lead">Tudo que o {E(nome)} precisa saber no Forever: as builds de talento de cada especialização (upar, raide e PvP), o conjunto de raide fabricado, a profissão que faz, os bônus e os conjuntos de masmorra que servem pra você enquanto upa.</p>
-      <p class="facts">Armadura: <b>{arm}</b> · Profissão do conjunto de raide: <b>{r["prof"]}</b> no 300 · Raides abrem em <b>09/12/2026</b></p>
-    </section>
-"""
+        cor, c0, c1, c2, modo = COR_CLASSE[slug]
+        cards += (f'<a class="pick" href="{slug}/" data-slug="{slug}" data-nome="{E(nome)}" data-info="{arm} · {len(r["sets"])} {"conjuntos" if len(r["sets"]) > 1 else "conjunto"} de raide" '
+                  f'style="--cc:{cor};--c0:{c0};--c1:{c1};--c2:{c2}"><span class="pick-ic"><img src="../assets/classes/{en}.jpg" alt="" width="96" height="96"></span>'
+                  f'<b>{E(nome)}</b><small>{arm}</small></a>')
+        st = f"--cc:{cor};--c0:{c0};--c1:{c1};--c2:{c2}"
+        # ---- abas
+        abas = []
+        paineis = []
         if nome in tal:
-            b += render_talentos(nome, tal[nome])
-        b += '    <section class="block"><div class="block-head"><h2>Conjuntos de raide fabricados</h2><span class="hint">Bônus provisórios: a Blizzard ainda pode mudar</span></div>\n      <div class="sets">'
+            abas.append(("talentos", "🌳", "Talentos"))
+            paineis.append(("talentos", render_talentos(nome, tal[nome])))
+        abas.append(("raide", "🏰", "Conjunto de raide"))
+        pr = '<div class="sets">'
         for sname, spec, bon in r["sets"]:
-            lis = "".join(f"<li><b>{n} peças:</b> {E(x)}</li>" for n, x in zip((2, 3, 4, 5), bon))
-            b += f'<article class="set"><h3>{E(sname)}</h3><p class="tag">{E(spec)} · {E(r["prof"])}</p><ul>{lis}</ul></article>'
-        b += "</div>\n      <ul class=\"rules\">" + "".join(f"<li>{E(x)}</li>" for x in raide["_regras"]) + "</ul>\n"
-        b += f'      <p class="note">Quer saber se vale pegar {E(r["prof"])}? Veja o <a href="../../profissoes/">guia de profissões do Forever</a>.</p></section>\n'
-        b += "    " + AD + "\n"
+            dots = "".join(f'<li><span class="dt">{n}</span><span>{E(x)}</span></li>' for n, x in zip((2, 3, 4, 5), bon))
+            pr += f'<article class="set"><h3>{E(sname)}</h3><p class="tag">{E(spec)} · {E(r["prof"])}</p><ul class="bon">{dots}</ul></article>'
+        pr += '</div>'
+        pr += (f'<p class="note">Quer saber se vale pegar {E(r["prof"])}? <a class="btn ghost" href="../../profissoes/">Ver o guia de profissões</a></p>'
+               '<details class="rules-d"><summary>Regras dos conjuntos fabricados</summary><ul class="rules">' + "".join(f"<li>{E(x)}</li>" for x in raide["_regras"]) + "</ul></details>")
+        paineis.append(("raide", pr))
         mine = [s for s in masm if nome in SET_CLASSE.get(s["n"], []) or (s["n"] not in SET_CLASSE and any(TIPO.get(t) == arm for t in s["tipo"]))]
         mine.sort(key=lambda s: s["req"] or 0)
-        b += f'    <section class="block"><div class="block-head"><h2>Conjuntos de masmorra</h2><span class="hint">{"Da sua classe e do seu tipo de armadura · bônus com o texto do jogo, em inglês" if mine else ""}</span></div>\n      <div class="sets">'
+        abas.append(("masmorra", "🛡️", "Conjuntos de masmorra"))
+        pm = '<div class="sets mini">'
         for s in mine:
-            lis = "".join(f"<li><b>{n} peças:</b> {E(x)}</li>" for n, x in s["bonus"])
+            lis = "".join(f'<li><span class="dt">{n}</span><span>{E(x)}</span></li>' for n, x in s["bonus"])
             pcs = "".join(f"<li>{E(p['n'])} <span class='muted'>({SLOT.get(p['slot'], p['slot'])}) · {E(p['src'][0][0])}{' · ' + E(p['src'][0][1]) if p['src'][0][1] not in ('Trash', 'Trash Drop') and not p['src'][0][1].startswith('(') else ''}</span></li>" for p in s["pecas"])
-            feito = "feito pra " + E(nome) if nome in SET_CLASSE.get(s["n"], []) else "do seu tipo de armadura"
-            b += f'<article class="set"><h3>{E(s["n"])}</h3><p class="tag">Nível {s["req"]} · {feito}</p><ul>{lis}</ul><details><summary>Onde cai cada peça</summary><ul class="pcs">{pcs}</ul></details></article>'
-        b += "</div></section>\n"
+            feito = "feito pra " + E(nome) if nome in SET_CLASSE.get(s["n"], []) else "serve pra sua armadura"
+            pm += (f'<details class="set"><summary><b>{E(s["n"])}</b><span class="lv">Nível {s["req"]}</span><span class="tg">{feito} · {len(s["pecas"])} peças</span></summary>'
+                   f'<ul class="bon">{lis}</ul><p class="tag">Onde cai cada peça</p><ul class="pcs">{pcs}</ul></details>')
+        pm += "</div>"
+        paineis.append(("masmorra", pm))
+        hub = f'<div class="cls-atalhos"><a class="btn" href="../../talentos/calculadora/#c={idx_calc.get(nome, 0)}">🌳 Montar minha build</a><a class="btn ghost" href="../../armory/">🧙 Ver meu personagem</a><a class="btn ghost" href="../../profissoes/">🔨 Profissões</a></div>'
+        painel_html = "".join(f'<section class="cls-panel" id="p-{k}"{"" if i == 0 else " hidden"}>{h}</section>' for i, (k, h) in enumerate(paineis))
+        b = f"""    <section class="cls-hero" style="{st}" data-modo="{modo}">
+      <canvas class="cls-fx" aria-hidden="true"></canvas>
+      <img class="cls-bigic" src="../../assets/classes/{en}.jpg" alt="">
+      <div class="cls-hero-in">
+        <p class="kicker">Classe · WoW Forever</p>
+        <h1>{E(nome)}</h1>
+        <p class="cls-chips"><span>🧵 {arm}</span><span>🔨 {E(r["prof"])}</span><span>📅 Raides: 09/12/2026</span></p>
+      </div>
+    </section>
+    <div class="cls-body" style="{st}">
+      {tabs_html(abas)}
+      {painel_html}
+      {hub}
+    </div>
+"""
+        b += "    " + AD + "\n"
         b += '    <p class="sources">Fontes: banco de dados do Wowhead para o WoW Forever (atributos e bônus liberados por hotfix; a Blizzard confirmou ao Wowhead que os bônus dos conjuntos fabricados são provisórios) e anúncio oficial das raides da Blizzard. Conferido em novembro de 2026.</p>\n'
-        b += f'    <p class="other">Outras classes: ' + " · ".join(f'<a href="../{s}/">{E(n)}</a>' for n, s, _, _ in CLASSES if s != slug) + "</p>"
+        b += '    <nav class="cls-others" aria-label="Outras classes">' + "".join(
+            f'<a href="../{s}/" title="{E(n)}" style="--cc:{COR_CLASSE[s][0]}"><img src="../../assets/classes/{e}.jpg" alt="{E(n)}" width="48" height="48"></a>' for n, s, e, _ in CLASSES if s != slug) + "</nav>"
         d = R / "classes" / slug; d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(page(f"{nome} no WoW Forever: tier set, conjuntos e talentos — O MURLOC",
                                            f"{nome} no WoW Forever: builds de talento, conjunto de raide fabricado ({r['prof']}), bônus, conjuntos de masmorra e onde cai cada peça.",
-                                           f"classes/{slug}/", b, 2, nav_extra=nav_extra().replace("{up}", "../../")), encoding="utf-8")
-    body = f"""    <section class="tool-head">
+                                           f"classes/{slug}/", b, 2, css=CSS.replace("{up}", "../../"), js=JS.replace("{up}", "../../"),
+                                           bodycls="cls-page", nav_extra=nav_extra().replace("{up}", "../../")), encoding="utf-8")
+    body = f"""    <section class="cls-index">
       <p class="kicker">Classes · WoW Forever</p>
-      <h1>As 9 classes do WoW Forever</h1>
-      <p class="lead">Escolha sua classe para ver o conjunto de raide fabricado de cada especialização, a profissão que faz, os bônus e os conjuntos de masmorra que servem pra você enquanto upa.</p>
+      <h1>Escolha sua classe</h1>
+      <div class="picks">{cards}</div>
+      <p class="pick-info" id="pick-info" aria-live="polite">Toque em uma classe</p>
     </section>
-    <section class="block"><div class="tools">{cards}</div></section>
 """
     (R / "classes" / "index.html").write_text(page("Classes do WoW Forever: tier sets, conjuntos e talentos — O MURLOC",
                                                     "Guia por classe do WoW Forever: tier set fabricado, profissão, bônus e conjuntos de masmorra das 9 classes.",
-                                                    "classes/", body, 1, ads=False, nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
+                                                    "classes/", body, 1, ads=False, css=CSS.replace("{up}", "../"), js=JS.replace("{up}", "../"),
+                                                    bodycls="cls-idx", nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
 
 
 def render_talentos(nome, t):
@@ -131,24 +176,24 @@ def render_talentos(nome, t):
     g = OrderedDict()
     for x in t.get("builds", []):
         g.setdefault(x["spec"], []).append(x)
-    html_specs = ""
+    ic = {"upar": "⬆️", "raide": "🏰", "masmorra": "🛡️", "pvp": "🏆"}
+    out = ""
     for spec, bs in g.items():
         rows = ""
         for x in bs:
-            bt = f'<a class="btn ghost" href="{E(x["link"])}" target="_blank" rel="noopener">Abrir a build</a>' if x["link"] else ""
-            rows += f'<tr><td>{E(x["objetivo"])}</td><td class="pts">{E(x["pontos"])}</td><td>{E(x["chave"])}</td><td>{bt}</td></tr>'
-        html_specs += (f'<h3 class="spec-h">{E(spec)}</h3><div class="table-wrap"><table class="camp tal"><thead><tr>'
-                       f'<th>Pra quê</th><th>Pontos</th><th>Talentos-chave</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>')
+            o = x["objetivo"].lower()
+            icone = next((v for k, v in ic.items() if k in o), "📜")
+            bt = f'<a class="btn ghost" href="{E(x["link"])}" target="_blank" rel="noopener">Abrir</a>' if x["link"] else ""
+            rows += (f'<li class="build"><span class="bi">{icone}</span><details><summary><b>{E(x["objetivo"])}</b><span class="pt">{E(x["pontos"])}</span></summary>'
+                     f'<p>{E(x["chave"])}</p></details>{bt}</li>')
+        out += f'<article class="spec"><h3>{E(spec)}</h3><ul class="builds">{rows}</ul></article>'
     notas = "".join(f"<li>{E(n)}</li>" for n in t.get("mudancas", []))
-    out = ['    <section class="block" id="talentos"><div class="block-head"><h2>Talentos</h2>'
-           '<span class="hint">Cada build abre pronta no calculador do Wowhead</span></div>', "      " + html_specs]
+    res = f'<div class="specs">{out}</div>'
     if notas:
-        out.append(f'<h3 class="spec-h">O que mudou no Forever</h3><ul class="rules">{notas}</ul>')
+        res += f'<details class="rules-d"><summary>O que mudou no Forever</summary><ul class="rules">{notas}</ul></details>'
     if t.get("fonte"):
-        out.append(f'<p class="sources">Fonte dos talentos: {E(t["fonte"])}</p>')
-    out.append("</section>")
-    out.append("    " + AD)
-    return "\n".join(out) + "\n"
+        res += f'<p class="sources">Fonte dos talentos: {E(t["fonte"])}</p>'
+    return res
 
 
 def build_talentos():
