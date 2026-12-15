@@ -122,8 +122,9 @@
     const f = $("#tipo [aria-pressed=true]").dataset.v;
     $("#profs").innerHTML = P.filter((p) => f === "todas" || p.t === f).map((p) => `<article class="prof" id="${p.n.normalize("NFD").replace(/[^\w]/g, "").toLowerCase()}">
       <header><img src="${ICON(p.ic)}" alt="" width="48" height="48" loading="lazy"><div><h3>${p.n}</h3><span class="tag">${{ coleta: "Coleta", producao: "Produção", secundaria: "Secundária" }[p.t]}</span></div></header>
-      <dl><dt>O que mudou</dt><dd>${p.mudou}</dd><dt>Como upar (1 a 300)</dt><dd>${p.upar}</dd><dt>Como fazer ouro</dt><dd>${p.ouro}</dd>
-      <dt>Combina com</dt><dd>${p.combina}</dd><dt>Na fogueira</dt><dd>${p.fog[0]}: ${p.fog[1]}</dd></dl></article>`).join("");
+      <p class="pm">${p.mudou}</p>
+      <details><summary>Upar, ouro e combinações</summary><dl><dt>Como upar (1 a 300)</dt><dd>${p.upar}</dd><dt>Como fazer ouro</dt><dd>${p.ouro}</dd>
+      <dt>Combina com</dt><dd>${p.combina}</dd><dt>Na fogueira</dt><dd>${p.fog[0]}: ${p.fog[1]}</dd></dl></details></article>`).join("");
   }
   chips("#tipo", fichas); fichas();
 

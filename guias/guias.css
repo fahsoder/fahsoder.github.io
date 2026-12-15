@@ -1,0 +1,8 @@
+.hubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 1180px; }
+.hub { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 18px; text-decoration: none; color: var(--text); background: linear-gradient(120deg, #151d2a, #0c1118); border: 1px solid #ffffff1a; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.hub:hover { transform: translateY(-3px); border-color: #ffd21f; box-shadow: 0 8px 26px #ffd21f25; }
+.hub img { flex: none; width: 64px; height: 64px; border-radius: 16px; object-fit: cover; box-shadow: 0 0 0 2px #ffd21f88; }
+.hub h3 { margin: 0 0 4px; font-size: 19px; color: #ffd21f; }
+.hub p { margin: 0; font-size: 14px; line-height: 1.4; color: #b9c2d0; }
+.hub i { margin-left: auto; font-style: normal; font-size: 22px; color: #ffd21f; transition: transform .15s; }
+.hub:hover i { transform: translateX(4px); }

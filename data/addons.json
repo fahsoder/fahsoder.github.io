@@ -7,6 +7,18 @@
  ],
  "categorias": [
   {
+   "cat": "Do canal",
+   "addons": [
+    {
+     "n": "Murloc Arcano",
+     "faz": "Para Mago Arcano: cargas e tempo do Impacto Arcano, e um arco de luz ao lado do personagem quando procam a Salva de Mísseis (roxo) e a Concentração Arcana (azul). Funciona em combate.",
+     "link": "MurlocArcano-v2.3.zip",
+     "evid": "Feito por nós para o Forever, testado no jogo (v2.3). Baixe, extraia a pasta MurlocArcano em Interface\\AddOns e reinicie o jogo.",
+     "proprio": true
+    }
+   ]
+  },
+  {
    "cat": "Interface",
    "addons": [
     {

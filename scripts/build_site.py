@@ -201,82 +201,104 @@ def build_talentos():
     if not f.exists():
         return
     t = json.load(open(f, encoding="utf-8"))
-    blocos = []
+    ic = {"upar": "⬆️", "raide": "🏰", "masmorra": "🛡️", "pvp": "🏆"}
+    blocos = []; picks = ""
     for nome, slug, en, arm in CLASSES:
         if nome not in t:
             continue
+        cor = COR_CLASSE[slug]
         specs = []
         for x in t[nome]["builds"]:
             if x["spec"] not in specs:
                 specs.append(x["spec"])
-        rows = ""
+        cards = ""
         for sp in specs:
-            links = " ".join(f'<a class="chip-link" href="{E(x["link"])}" target="_blank" rel="noopener" title="{E(x["chave"])}">{E(x["objetivo"])} · {E(x["pontos"])}</a>'
-                             for x in t[nome]["builds"] if x["spec"] == sp and x["link"])
-            rows += f"<tr><td><b>{E(sp)}</b></td><td>{links}</td></tr>"
-        blocos.append(f'<section class="block" id="{slug}"><div class="block-head"><h2><img class="h1-ic" src="../assets/classes/{en}.jpg" alt="" width="44" height="44">{E(nome)}</h2>'
-                      f'<a class="more" href="../classes/{slug}/#talentos">Ver detalhes e o que mudou</a></div>'
-                      f'<div class="table-wrap"><table class="camp tal"><tbody>{rows}</tbody></table></div></section>')
+            rows = ""
+            for x in t[nome]["builds"]:
+                if x["spec"] != sp or not x["link"]:
+                    continue
+                o = x["objetivo"].lower()
+                icone = next((v for k, v in ic.items() if k in o), "📜")
+                rows += (f'<a class="tb" href="{E(x["link"])}" target="_blank" rel="noopener" title="{E(x["chave"])}"><span class="tb-i">{icone}</span>'
+                         f'<span class="tb-t">{E(x["objetivo"])}</span><span class="tb-p">{E(x["pontos"])}</span></a>')
+            cards += f'<article class="tspec"><h3>{E(sp)}</h3><div class="tbs">{rows}</div></article>'
+        picks += f'<a href="#{slug}" title="{E(nome)}" style="--cc:{cor[0]}"><img src="../assets/classes/{en}.jpg" alt="{E(nome)}" width="52" height="52"><span>{E(nome)}</span></a>'
+        blocos.append(f'<section class="tcls" id="{slug}" style="--cc:{cor[0]};--c0:{cor[1]};--c1:{cor[2]}"><div class="tcls-h"><img src="../assets/classes/{en}.jpg" alt="" width="56" height="56">'
+                      f'<h2>{E(nome)}</h2><a class="more" href="../classes/{slug}/#talentos">O que mudou →</a></div><div class="tspecs">{cards}</div></section>')
         if nome in ("Mago", "Ladino"):
             blocos.append("    " + AD)
-    idx = " · ".join(f'<a href="#{s}">{E(n)}</a>' for n, s, _, _ in CLASSES)
-    head = ('    <section class="tool-head"><p class="kicker">Talentos · WoW Forever</p><h1>Talentos do WoW Forever: builds de todas as classes</h1>'
-            '<p class="lead">As builds de talento das 9 classes e 27 especializações do Forever, pra upar do 1 ao 60, raide, masmorra e PvP. Clique na build e ela abre pronta no calculador do Wowhead.</p>'
-            '<ul class="rules"><li>O Forever mudou muitos talentos em relação ao Classic: build do Classic original não serve. Na página de cada classe tem o que mudou.</li>'
+    head = ('    <section class="tool-head thead"><p class="kicker">Talentos · WoW Forever</p><h1>Talentos do WoW Forever</h1>'
+            '<p class="lead">Escolha a classe, escolha a build e ela abre pronta no calculador. 9 classes, 27 especializações.</p>'
+            '<a class="tcalc" href="calculadora/"><b>Calculadora de talentos do site</b><span>Monte a sua build, com dados oficiais em português e link para compartilhar →</span></a>'
+            f'<nav class="tpicks">{picks}</nav>'
+            '<details class="tinfo"><summary>Antes de usar: o que mudou no Forever</summary><ul>'
+            '<li>O Forever mudou muitos talentos em relação ao Classic: build do Classic original não serve.</li>'
             '<li>As builds de raide ainda são estimativa: as raides abrem em 09/12/2026 e os guias devem mudar depois disso.</li>'
-            '<li>Raça nova no Forever: Skyborne (Horda: Druida, Caçador, Ladino, Xamã e Guerreiro; Aliança: Druida, Caçador, Mago, Ladino e Guerreiro). '
-            'Combinações novas: Orc Mago, Troll Bruxo, Morto-vivo Paladino, Humano Caçador, Gnomo Sacerdote e Anão Xamã.</li></ul>'
-            '<p class="lead"><a class="btn" href="calculadora/"><b>Abrir a calculadora de talentos do site</b></a> Monte a build sem sair daqui, com os dados oficiais em português e link para compartilhar.</p>'
-            f'<p class="other">Pular para: {idx}</p></section>')
+            '<li>Raça nova: Skyborne (Horda: Druida, Caçador, Ladino, Xamã e Guerreiro; Aliança: Druida, Caçador, Mago, Ladino e Guerreiro). '
+            'Combinações novas: Orc Mago, Troll Bruxo, Morto-vivo Paladino, Humano Caçador, Gnomo Sacerdote e Anão Xamã.</li></ul></details></section>')
     foot = ('    <p class="sources">Fonte: guias de talentos e de upar do Wowhead para o WoW Forever (patch 1.60.1, editados entre 04/11 e 26/11/2026) '
             'e notas de desenvolvimento da Blizzard. O O MURLOC organiza e traduz; as builds são dos guias citados.</p>')
     body = "\n".join([head] + blocos + [foot])
     (R / "talentos").mkdir(exist_ok=True)
     (R / "talentos" / "index.html").write_text(page("Talentos do WoW Forever: builds de todas as classes (upar, raide e PvP) — O MURLOC",
         "Builds de talento do WoW Forever para as 9 classes e 27 especializações: upar 1-60, raide, masmorra e PvP, com link pronto no calculador.",
-        "talentos/", body, 1, nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
+        "talentos/", body, 1, nav_extra=nav_extra().replace("{up}", "../"), css='<link rel="stylesheet" href="talentos.css" />'), encoding="utf-8")
 
 
 def build_guias():
-    cards = [("../profissoes/", "Qual profissão escolher?", "Escolha pela meta (upar, ouro, raide ou PvP) e pela classe. Com calculadora de Legado, bônus da fogueira e as 12 profissões."),
-             ("../classes/", "Guia por classe", "Tier set fabricado de cada especialização, profissão, bônus e conjuntos de masmorra das 9 classes.")]
-    if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "Talentos", "Builds de talento por classe e especialização, com link pra abrir pronta no calculador."))
-    if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "Addons", "Os addons que funcionam no WoW Forever, por categoria, com link oficial de download."))
-    cards.append(("../talentos/calculadora/", "Calculadora de talentos", "Monte a build de qualquer classe com os dados oficiais do Forever, tooltips em português e link para compartilhar."))
-    cards.append(("../armory/", "Armory do Forever", "Busque seu personagem, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens."))
-    c = "".join(f'<a class="tool-card" href="{h}"><h3>{E(t)}</h3><p>{E(d)}</p></a>' for h, t, d in cards)
+    cards = [("../profissoes/", "assets/prof/alquimia.jpg", "Qual profissão escolher?", "Escolha pela meta e pela classe. Calculadora de Legado e bônus da fogueira."),
+             ("../classes/", "assets/classes/mage.jpg", "Guia por classe", "Tier set, profissão, bônus e conjuntos de masmorra das 9 classes.")]
+    if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "assets/classes/druid.jpg", "Talentos", "Builds por classe e especialização, prontas para abrir."))
+    if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "assets/icone.png", "Addons", "Os que funcionam no Forever, com link oficial."))
+    cards.append(("../talentos/calculadora/", "assets/classes/priest.jpg", "Calculadora de talentos", "Monte a build com dados oficiais e compartilhe o link."))
+    cards.append(("../armory/", "assets/classes/warrior.jpg", "Armory do Forever", "Busque seu personagem, veja o render 3D e baixe a foto."))
+    c = "".join(f'<a class="hub" href="{h}"><img src="../{im}" alt="" width="64" height="64"><span><h3>{E(t)}</h3><p>{E(d)}</p></span><i>→</i></a>' for h, im, t, d in cards)
     body = f"""    <section class="tool-head"><p class="kicker">Guias · WoW Forever</p><h1>Guias do WoW Forever</h1>
       <p class="lead">Ferramentas e listas pra decidir rápido antes de logar, feitas pelo canal O MURLOC com base nos anúncios da Blizzard e nos dados do jogo.</p></section>
-    <section class="block"><div class="tools">{c}</div></section>
+    <section class="block"><div class="hubs">{c}</div></section>
     <section class="block" id="raide"><div class="block-head"><h2>Planejador de raide <span class="hint">para membros do clube</span></h2></div>
       <div id="membros" data-ferramentas="raide"><div class="mloading" role="status" aria-live="polite"><div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Abrindo a área de membros</small></div></div></section>
     <script src="../membros/gate.js"></script>"""
     (R / "guias").mkdir(exist_ok=True)
     (R / "guias" / "index.html").write_text(page("Guias do WoW Forever — O MURLOC", "Guias e ferramentas do WoW Forever: profissões, classes, talentos e addons.", "guias/", body, 1, ads=False,
-                                                nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
+                                                nav_extra=nav_extra().replace("{up}", "../"), css='<link rel="stylesheet" href="guias.css" />'), encoding="utf-8")
 
 
 def build_addons():
     f = R / "data" / "addons.json"
     if not f.exists(): return
     a = json.load(open(f, encoding="utf-8"))
-    idx = " · ".join(f'<a href="#c{i}">{E(c["cat"])}</a>' for i, c in enumerate(a["categorias"]))
+    cats = [c["cat"] for c in a["categorias"]]
+    chips = '<button class="chip on" data-cat="*">Todos</button>' + "".join(f'<button class="chip" data-cat="{i}">{E(c)}</button>' for i, c in enumerate(cats)) + '<button class="chip" data-cat="sem">Sem versão confirmada</button>'
     b = f"""    <section class="tool-head"><p class="kicker">Addons · WoW Forever</p><h1>Addons do WoW Forever</h1>
-      <p class="lead">Os addons que já têm versão para o WoW Forever, separados por categoria, com o que cada um faz e o link oficial. Só entra aqui o addon cuja página lista o Forever entre as versões, com arquivo para baixar (conferido em {a["conferido"]}).</p>
-      <ul class="rules">{"".join(f"<li>{E(x)}</li>" for x in a["dicas"])}</ul>
-      <p class="other">Pular para: {idx}</p></section>
+      <p class="lead">Só entra aqui addon com versão para o Forever, conferida em {a["conferido"]}. Escolha uma categoria ou busque pelo nome.</p></section>
+    <div class="ad-bar"><input id="adq" type="search" placeholder="Buscar addon…" aria-label="Buscar addon" /><div class="chips">{chips}</div></div>
+    <div class="ad-grid" id="adgrid">
 """
+    def card(i, x, sem=False):
+        proprio = x.get("proprio")
+        link = x["link"] if not proprio else x["link"]
+        alvo = "" if proprio else ' target="_blank" rel="noopener nofollow"'
+        btn = ("Baixar addon" if proprio else ("Ver página" if sem else "Baixar no CurseForge"))
+        txt = x["situacao"] if sem else x["faz"]
+        det = "" if sem else f'<details><summary>Versão do Forever</summary><p>{E(x["evid"])}</p></details>'
+        cls = "ad-card" + (" semv" if sem else "") + (" meu" if proprio else "")
+        return (f'<article class="{cls}" data-cat="{"sem" if sem else i}" data-n="{E(x["n"]).lower()}"><div class="ad-ic" style="--h:{(sum(map(ord, x["n"])) * 37) % 360}">{E(x["n"][:1])}</div>'
+                f'<h3>{E(x["n"])}{"<span class=tag>Feito por nós</span>" if proprio else ("<span class=tag warn>Sem versão</span>" if sem else "")}</h3><p>{E(txt)}</p>{det}'
+                f'<a class="ad-btn" href="{E(link)}"{alvo}>{btn}</a></article>')
+    n = 0
     for i, c in enumerate(a["categorias"]):
-        rows = "".join(f'<tr><td><a href="{E(x["link"])}" target="_blank" rel="noopener nofollow">{E(x["n"])}</a></td><td>{E(x["faz"])}</td><td class="muted">{E(x["evid"])}</td></tr>' for x in c["addons"])
-        b += f'    <section class="block" id="c{i}"><div class="block-head"><h2>{E(c["cat"])}</h2><span class="hint">{len(c["addons"])} addons</span></div><div class="table-wrap"><table class="camp addons"><thead><tr><th>Addon</th><th>O que faz</th><th>Versão do Forever</th></tr></thead><tbody>{rows}</tbody></table></div></section>\n'
-        if i in (1, 4): b += "    " + AD + "\n"
-    rows = "".join(f'<tr><td><a href="{E(x["link"])}" target="_blank" rel="noopener nofollow">{E(x["n"])}</a></td><td>{E(x["situacao"])}</td></tr>' for x in a["sem_confirmacao"])
-    b += f'    <section class="block"><div class="block-head"><h2>Ainda sem versão confirmada</h2><span class="hint">Não garantimos que funcionam</span></div><div class="table-wrap"><table class="camp addons"><thead><tr><th>Addon</th><th>Situação</th></tr></thead><tbody>{rows}</tbody></table></div></section>\n'
+        for x in c["addons"]:
+            b += "      " + card(i, x) + "\n"; n += 1
+            if n == 6: b += "      " + AD + "\n"
+    for x in a["sem_confirmacao"]: b += "      " + card("sem", x, True) + "\n"
+    b += '    </div>\n    <p class="ad-vazio" id="advazio" hidden>Nenhum addon com esse nome.</p>\n'
     b += '    <p class="sources">Fontes: ' + "; ".join(E(x) for x in a["fontes"]) + '. Os addons são de seus autores; o O MURLOC só indica. Baixe sempre do link oficial.</p>'
     (R / "addons").mkdir(exist_ok=True)
     (R / "addons" / "index.html").write_text(page("Addons do WoW Forever: lista dos que funcionam (2026) — O MURLOC",
         "Lista de addons que funcionam no WoW Forever: Questie, Auctionator, DBM, Details, ForeverAuras e mais, por categoria, com link oficial e versão conferida.",
-        "addons/", b, 1, nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
+        "addons/", b, 1, nav_extra=nav_extra().replace("{up}", "../"),
+        css='<link rel="stylesheet" href="addons.css" />', js='<script src="addons.js" defer></script>'), encoding="utf-8")
 
 
 def build_home():
