@@ -250,12 +250,14 @@ def build_guias():
              ("../classes/", "assets/classes/mage.jpg", "Guia por classe", "Tier set, profissão, bônus e conjuntos de masmorra das 9 classes.")]
     if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "assets/classes/druid.jpg", "Talentos", "Builds por classe e especialização, prontas para abrir."))
     if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "assets/icone.png", "Addons", "Os que funcionam no Forever, com link oficial."))
-    cards.append(("../talentos/calculadora/", "assets/classes/priest.jpg", "Calculadora de talentos", "Monte a build com dados oficiais e compartilhe o link."))
-    cards.append(("../armory/", "assets/classes/warrior.jpg", "Armory do Forever", "Busque seu personagem, veja o render 3D e baixe a foto."))
+    ferr = [("../talentos/calculadora/", "assets/classes/priest.jpg", "Calculadora de talentos", "Monte a build com dados oficiais e compartilhe o link."),
+            ("../armory/", "assets/classes/warrior.jpg", "Armory do Forever", "Busque seu personagem, veja o render 3D e baixe a foto.")]
+    mk = lambda lst: "".join(f'<a class="hub" href="{h}"><img src="../{im}" alt="" width="64" height="64"><span><h3>{E(t)}</h3><p>{E(d)}</p></span><i>→</i></a>' for h, im, t, d in lst)
     c = "".join(f'<a class="hub" href="{h}"><img src="../{im}" alt="" width="64" height="64"><span><h3>{E(t)}</h3><p>{E(d)}</p></span><i>→</i></a>' for h, im, t, d in cards)
     body = f"""    <section class="tool-head"><p class="kicker">Guias · WoW Forever</p><h1>Guias do WoW Forever</h1>
       <p class="lead">Ferramentas e listas pra decidir rápido antes de logar, feitas pelo canal O MURLOC com base nos anúncios da Blizzard e nos dados do jogo.</p></section>
     <section class="block"><div class="hubs">{c}</div></section>
+    <section class="block"><div class="block-head"><h2>Ferramentas</h2><span class="hint">Para usar, não só ler</span></div><div class="hubs">{mk(ferr)}</div></section>
     <section class="block" id="raide"><div class="block-head"><h2>Planejador de raide <span class="hint">para membros do clube</span></h2></div>
       <div id="membros" data-ferramentas="raide"><div class="mloading" role="status" aria-live="polite"><div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Abrindo a área de membros</small></div></div></section>
     <script src="../membros/gate.js"></script>"""
