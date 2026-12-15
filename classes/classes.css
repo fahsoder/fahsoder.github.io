@@ -82,3 +82,6 @@
 @media (max-width: 700px) { .cls-bigic { opacity: .35; } .cls-tab { padding: 10px 12px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .cls-bigic, .cls-panel, .pick, .pick-ic { animation: none; transition: none; } .warp { display: none; } }
 .sets.mini { align-items: start; }
+.build { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.build details { min-width: 0; flex: 1 1 0; }
+.build summary { flex-wrap: wrap; overflow-wrap: anywhere; }

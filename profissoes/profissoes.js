@@ -117,6 +117,18 @@
   // ---- fogueira
   $("#camp tbody").innerHTML = P.map((p) => `<tr><td>${p.n}</td><td>${p.fog[0]}</td><td>${p.fog[1]}</td></tr>`).join("");
 
+  // ---- seletor de profissoes (icones)
+  const SLUG = (n) => n.normalize("NFD").replace(/[^\w]/g, "").toLowerCase();
+  const COR = { coleta: "#7bd96a", producao: "#ffb347", secundaria: "#6ec6ff" };
+  $("#pick").innerHTML = P.map((p) => `<a href="#${SLUG(p.n)}" data-s="${SLUG(p.n)}" style="--cc:${COR[p.t]}"><span class="pp-i"><img src="${ICON(p.ic)}" alt="" width="72" height="72" loading="lazy"></span><b>${p.n}</b><small>${{ coleta: "Coleta", producao: "Produção", secundaria: "Secundária" }[p.t]}</small></a>`).join("");
+  $("#pick").addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return; e.preventDefault();
+    const f = $("#tipo [aria-pressed=true]"); if (f && f.dataset.v !== "todas") $("#tipo [data-v=todas]").click();
+    const el = document.getElementById(a.dataset.s); if (!el) return;
+    const d = el.querySelector("details"); if (d) d.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  });
+
   // ---- fichas
   function fichas() {
     const f = $("#tipo [aria-pressed=true]").dataset.v;

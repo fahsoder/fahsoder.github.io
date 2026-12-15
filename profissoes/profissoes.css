@@ -16,3 +16,15 @@
 .prof summary { cursor: pointer; color: #ffd21f; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
 .prof dt { margin-top: 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8e9aac; }
 .prof dd { margin: 2px 0 0; color: #cfd6e0; line-height: 1.45; }
+/* seletor com icones */
+.ppicks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.ppicks a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 6px 12px; border-radius: 18px; text-decoration: none; color: var(--text); border: 2px solid transparent; background: #ffffff08; transition: transform .18s, border-color .18s, background .18s; }
+.ppicks a:hover { transform: translateY(-5px) scale(1.03); border-color: var(--cc); background: color-mix(in srgb, var(--cc) 14%, transparent); }
+.pp-i { width: 80px; height: 80px; border-radius: 50%; padding: 4px; display: grid; place-items: center; background: conic-gradient(from 0deg, var(--cc), #0000 40%, var(--cc) 70%, #0000); box-shadow: 0 0 0 2px var(--cc), 0 0 20px color-mix(in srgb, var(--cc) 40%, transparent); transition: transform .4s; }
+.ppicks a:hover .pp-i { transform: rotate(8deg); }
+.pp-i img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
+.ppicks b { font: italic 800 15px var(--font); text-transform: uppercase; text-align: center; }
+.ppicks small { color: var(--cc); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.prof.flash { animation: pflash 1.4s ease-out; }
+@keyframes pflash { 0% { box-shadow: 0 0 0 3px #ffd21f, 0 0 36px #ffd21f88; } 100% { box-shadow: none; } }
+@media (max-width: 860px) { .ppicks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pp-i { width: 64px; height: 64px; } }

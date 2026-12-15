@@ -9,7 +9,7 @@ H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(R))
 class Q(H.func):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8766), functools.partial(Q, directory=str(R))); threading.Thread(target=srv.serve_forever, daemon=True).start()
-PAGES = {"profissoes/index.html": ["#resposta", "#legacy", "#camp tbody", "#profs"]}
+PAGES = {"profissoes/index.html": ["#resposta", "#legacy", "#camp tbody", "#profs", "#pick"]}
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page()
     pg.route("**/pagead2.googlesyndication.com/**", lambda r: r.abort())

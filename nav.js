@@ -1,4 +1,5 @@
 // Cabecalho: quem ja entrou como membro (codigo do mes aceito neste aparelho) nao precisa do botao Inscrever-se;
+(function(){var s=document.createElement("script");s.src=document.currentScript.src.replace(/nav\.js.*$/,"site.js");s.defer=true;document.head.appendChild(s);})();
 // quem entrou com o Google ve um selo "Conectado" no topo, com a opcao de sair.
 (function () {
   var L = localStorage, WORKER = "https://omurloc-armory.fahsoder.workers.dev/";
