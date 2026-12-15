@@ -2,9 +2,11 @@
 """Gera as paginas estaticas do site (conteudo no HTML, para o Google ler; politica do AdSense):
 /classes/ e /classes/<classe>/ (conjuntos fabricados de raide, conjuntos de masmorra, talentos quando houver data/talentos.json),
 /addons/ quando houver data/addons.json. Uso: python scripts/build_site.py"""
-import json, html
+import json, html, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from talentos_calc import converte as _converte
 E = html.escape
 PUB = "ca-pub-1590515754889833"
 CLASSES = [("Druida", "druida", "druid", "Couro"), ("Caçador", "cacador", "hunter", "Malha"), ("Mago", "mago", "mage", "Tecido"),
@@ -171,6 +173,12 @@ def build_classes():
                                                     bodycls="cls-idx", nav_extra=nav_extra().replace("{up}", "../")), encoding="utf-8")
 
 
+def calc_link(classe, x, prefixo):
+    """Link da build na NOSSA calculadora, ja com os talentos marcados; None se nao converter."""
+    h, _ = _converte(classe, x.get("link"), x.get("pontos", ""))
+    return f"{prefixo}talentos/calculadora/#{h}" if h else None
+
+
 def render_talentos(nome, t):
     from collections import OrderedDict
     g = OrderedDict()
@@ -183,7 +191,8 @@ def render_talentos(nome, t):
         for x in bs:
             o = x["objetivo"].lower()
             icone = next((v for k, v in ic.items() if k in o), "📜")
-            bt = f'<a class="btn ghost" href="{E(x["link"])}" target="_blank" rel="noopener">Abrir</a>' if x["link"] else ""
+            cl = calc_link(nome, x, "../../")
+            bt = (f'<a class="btn ghost" href="{E(cl)}">Abrir na calculadora</a>' + (f' <a class="tb-w" href="{E(x["link"])}" target="_blank" rel="noopener">Wowhead</a>' if x["link"] else "")) if cl else (f'<a class="btn ghost" href="{E(x["link"])}" target="_blank" rel="noopener">Abrir no Wowhead</a>' if x["link"] else "")
             rows += (f'<li class="build"><span class="bi">{icone}</span><details><summary><b>{E(x["objetivo"])}</b><span class="pt">{E(x["pontos"])}</span></summary>'
                      f'<p>{E(x["chave"])}</p></details>{bt}</li>')
         out += f'<article class="spec"><h3>{E(spec)}</h3><ul class="builds">{rows}</ul></article>'
@@ -219,8 +228,11 @@ def build_talentos():
                     continue
                 o = x["objetivo"].lower()
                 icone = next((v for k, v in ic.items() if k in o), "📜")
-                rows += (f'<a class="tb" href="{E(x["link"])}" target="_blank" rel="noopener" title="{E(x["chave"])}"><span class="tb-i">{icone}</span>'
-                         f'<span class="tb-t">{E(x["objetivo"])}</span><span class="tb-p">{E(x["pontos"])}</span></a>')
+                cl = calc_link(nome, x, "../")
+                alvo = f'href="{E(cl)}"' if cl else f'href="{E(x["link"])}" target="_blank" rel="noopener"'
+                wow = f'<a class="tb-w" href="{E(x["link"])}" target="_blank" rel="noopener" title="Abrir no Wowhead" aria-label="Abrir no Wowhead">Wowhead ↗</a>' if cl else ""
+                rows += (f'<div class="tbw"><a class="tb" {alvo} title="{E(x["chave"])}"><span class="tb-i">{icone}</span>'
+                         f'<span class="tb-t">{E(x["objetivo"])}</span><span class="tb-p">{E(x["pontos"])}</span></a>{wow}</div>')
             cards += f'<article class="tspec"><h3>{E(sp)}</h3><div class="tbs">{rows}</div></article>'
         picks += f'<a href="#{slug}" title="{E(nome)}" style="--cc:{cor[0]}"><img src="../assets/classes/{en}.jpg" alt="{E(nome)}" width="52" height="52"><span>{E(nome)}</span></a>'
         blocos.append(f'<section class="tcls" id="{slug}" style="--cc:{cor[0]};--c0:{cor[1]};--c1:{cor[2]}"><div class="tcls-h"><img src="../assets/classes/{en}.jpg" alt="" width="56" height="56">'

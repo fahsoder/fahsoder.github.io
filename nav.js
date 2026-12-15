@@ -3,11 +3,18 @@
 // quem entrou com o Google ve um selo "Conectado" no topo, com a opcao de sair.
 (function () {
   var L = localStorage, WORKER = "https://omurloc-armory.fahsoder.workers.dev/";
-  try { if (L.getItem("murloc_codigo")) document.querySelectorAll(".top .btn.sub").forEach(function (b) { b.style.display = "none"; }); } catch (e) {}
+  var cache = ""; try { cache = sessionStorage.getItem("murloc_prem") || ""; } catch (e) {}
+  function inscrever(oculta) { document.querySelectorAll(".top .btn.sub").forEach(function (b) { b.style.display = oculta ? "none" : ""; }); }
+  inscrever(cache === "premium");
+  // site.js confere o codigo do mes e avisa aqui: so quem tem o codigo valido e "Membro" e nao precisa do botao Inscrever-se
+  window.addEventListener("murloc-premium", function (e) {
+    inscrever(e.detail === "premium");
+    var m = document.querySelector(".ac-t"); if (m) m.innerHTML = "Conectado" + (e.detail === "premium" ? ' · <span class="ac-m">Membro</span>' : "");
+  });
   var ses; try { ses = L.getItem("murloc_sessao"); } catch (e) {}
   if (!ses) return;
   var top = document.querySelector(".top"); if (!top) return;
-  var membro = !!L.getItem("murloc_codigo");
+  var membro = cache === "premium";
   var st = document.createElement("style");
   st.textContent = ".ac{position:relative}.ac-b{display:flex;align-items:center;gap:8px;cursor:pointer;font:800 13px var(--font);color:#fff;background:#10141b;border:2px solid #2fd06a;border-radius:999px;padding:5px 12px 5px 6px}" +
     ".ac-b:hover{box-shadow:0 0 16px #2fd06a55}.ac-g{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center}.ac-g svg{width:15px;height:15px}" +

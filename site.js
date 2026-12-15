@@ -32,8 +32,9 @@
     var caret = document.createElement("button"); caret.type = "button"; caret.className = "dd-c"; caret.setAttribute("aria-label", "Abrir lista"); caret.setAttribute("aria-expanded", "false"); caret.textContent = "▾";
     w.appendChild(caret);
     var m = document.createElement("div"); m.className = "dd-m"; m.setAttribute("role", "menu");
-    m.innerHTML = itens.map(function (g) { return '<a href="' + base + g.h + '" role="menuitem"><img src="' + base + g.i + '" alt="" width="34" height="34"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>"; }).join("") + (todos ? '<a class="dd-all" href="' + todos + '">Ver todos →</a>' : "");
+    m.innerHTML = itens.map(function (g, i) { return '<a href="' + (g.f ? "#" : base + g.h) + '" role="menuitem" data-i="' + i + '"><img src="' + base + g.i + '" alt="" width="34" height="34"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>"; }).join("") + (todos ? '<a class="dd-all" href="' + todos + '">Ver todos →</a>' : "");
     w.appendChild(m);
+    m.addEventListener("click", function (e) { var a = e.target.closest("a[data-i]"); if (a && itens[+a.dataset.i].f) { e.preventDefault(); itens[+a.dataset.i].f(); } });
     caret.onclick = function (e) { e.stopPropagation(); document.querySelectorAll(".dd.on").forEach(function (x) { if (x !== w) x.classList.remove("on"); }); var on = w.classList.toggle("on"); caret.setAttribute("aria-expanded", on); };
     document.addEventListener("click", function (e) { if (!w.contains(e.target)) { w.classList.remove("on"); caret.setAttribute("aria-expanded", "false"); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") w.classList.remove("on"); });
@@ -42,11 +43,11 @@
   menu(achaLink(/armory\/?$/), FERR, "", "Ferramentas");
 
   // ---- 1b) menu de celular (o menu do topo some em telas pequenas)
-  var topo = document.querySelector(".top");
+  var topo = document.querySelector(".top"), mp = null;
   if (topo) {
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb"; hb.setAttribute("aria-label", "Abrir menu"); hb.setAttribute("aria-expanded", "false"); hb.innerHTML = "<span></span><span></span><span></span>";
     var sub = topo.querySelector(".btn.sub"); topo.insertBefore(hb, sub || null);
-    var mp = document.createElement("div"); mp.className = "mm";
+    mp = document.createElement("div"); mp.className = "mm";
     function lk(g) { return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; }
     mp.innerHTML = '<p>Guias</p>' + GUIAS.map(lk).join("") + '<p>Ferramentas</p>' + FERR.map(lk).join("") +
       '<p>Mais</p><a href="' + base + 'videos/"><b>Vídeos</b></a><a href="' + base + '#apoie"><b>Apoie o canal</b></a><a href="' + base + 'sobre/"><b>Sobre</b></a>';
@@ -54,6 +55,141 @@
     hb.onclick = function (e) { e.stopPropagation(); var on = mp.classList.toggle("on"); hb.classList.toggle("on", on); hb.setAttribute("aria-expanded", on); };
     document.addEventListener("click", function (e) { if (!mp.contains(e.target) && !hb.contains(e.target)) { mp.classList.remove("on"); hb.classList.remove("on"); } });
   }
+
+  // ---- 1c) Entrar, código premium e menu Premium
+  var WORKER = "https://omurloc-armory.fahsoder.workers.dev/", KEY = "murloc_codigo", SES = "murloc_sessao", CACHE = "murloc_prem";
+  var COMUNIDADE = "https://www.youtube.com/@omurloc/community", JOIN = "https://www.youtube.com/@omurloc/join";
+  var gateAqui = !!document.getElementById("membros");   // na area de membros quem trata o login e o gate.js
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+  var normC = function (x) { return String(x).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  var un64 = function (x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); };
+  var pacote = null;
+  function abrirCodigo(codigo) {   // true se o codigo abre o pacote deste mes (so confere a chave, igual ao gate.js)
+    var p = pacote ? Promise.resolve(pacote) : fetch(base + "membros/pacote.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { return (pacote = j); });
+    return p.then(function (pk) {
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(normC(codigo)), "PBKDF2", false, ["deriveKey"]).then(function (bk) {
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt: un64(pk.salt), iterations: pk.it, hash: "SHA-256" }, bk, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      }).then(function (kek) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(pk.wiv) }, kek, un64(pk.w)); }).then(function () { return true; }, function () { return false; });
+    });
+  }
+  function api(rota, corpo) {
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 15000);
+    return fetch(WORKER + rota, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: ac.signal } : { signal: ac.signal })
+      .then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (j) { clearTimeout(t); return j; });
+  }
+  // estado: "premium" (codigo vale), "expirado" (tem codigo guardado, mas nao e o deste mes) ou "nenhum"
+  function resolve() {
+    var c = gateAqui ? null : sessionStorage.getItem(CACHE); if (c) return Promise.resolve(c);
+    var ses = ls(SES), salvo = ls(KEY);
+    function dePadrao() {
+      if (!salvo) return Promise.resolve("nenhum");
+      return abrirCodigo(salvo).then(function (ok) { return ok ? "premium" : "expirado"; }, function () { return "nenhum"; });
+    }
+    var q = ses ? api("acesso?s=" + encodeURIComponent(ses)).then(function (r) {
+      if (r && r.erro === "sessao") { ls(SES, null); ses = null; return dePadrao(); }
+      if (r && r.ok && r.codigo) return abrirCodigo(r.codigo).then(function (ok) { if (ok) { ls(KEY, r.codigo); return "premium"; } salvo = salvo || r.codigo; return "expirado"; });
+      return dePadrao();
+    }) : dePadrao();
+    return q.then(function (e) { try { sessionStorage.setItem(CACHE, e); } catch (x) {} return e; });
+  }
+  function sair() { ls(KEY, null); ls(SES, null); try { sessionStorage.removeItem(CACHE); sessionStorage.removeItem("murloc_sv"); } catch (e) {} location.reload(); }
+  function avisa(e) { try { window.dispatchEvent(new CustomEvent("murloc-premium", { detail: e })); } catch (x) {} }
+
+  // modal
+  var modal = null;
+  function abreModal(modo, msg) {   // modo: "entrar" | "codigo" | "expirado"
+    if (modal) modal.remove();
+    var ses = ls(SES), exp = modo === "expirado";
+    modal = document.createElement("div"); modal.className = "pmod"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = '<div class="pmod-c"><button type="button" class="pmod-x" aria-label="Fechar">×</button>' +
+      "<h3>" + (exp ? "O código do mês mudou" : modo === "codigo" ? "Código premium" : "Entrar") + "</h3>" +
+      "<p class=\"pmod-t\">" + (exp ? "O código que estava salvo é de um mês anterior. Digite o código novo para voltar ao premium, ou pegue ele no canal."
+        : modo === "codigo" ? "Digite o código do mês para liberar os recursos premium. Quem é membro do clube encontra ele no post exclusivo do canal."
+        : "Entre com o Google para o site lembrar a sua conta. Se você é membro do clube, digite também o código do mês para liberar os recursos premium.") + "</p>" +
+      (modo === "entrar" && !ses ? '<button type="button" class="pmod-g"><span class="pmod-gi"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.3-4 6.8-9.9 6.8-17z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.6 2.2-8.7 2.2-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>Entrar com o Google</button><p class="pmod-o">ou use só o código</p>' : "") +
+      '<div class="pmod-f"><input type="text" class="pmod-i" placeholder="' + (exp ? "NOVO CÓDIGO" : "CÓDIGO DO MÊS") + '" autocomplete="off" spellcheck="false" aria-label="Código"><button type="button" class="pmod-b">' + (exp ? "Digitar o novo código" : "Entrar com o código") + "</button></div>" +
+      '<p class="pmod-e" role="alert">' + (msg || "") + "</p>" +
+      '<p class="pmod-l"><a href="' + COMUNIDADE + '" target="_blank" rel="noopener">' + (exp ? "Pegar o novo código no canal" : "Pegar o código no canal") + '</a><a href="' + JOIN + '" target="_blank" rel="noopener">Virar membro (a partir de R$ 3,99)</a></p></div>';
+    document.body.appendChild(modal);
+    var i = modal.querySelector(".pmod-i"), b = modal.querySelector(".pmod-b"), er = modal.querySelector(".pmod-e"), g = modal.querySelector(".pmod-g");
+    function fecha() { modal.remove(); modal = null; document.removeEventListener("keydown", esc); }
+    function esc(e) { if (e.key === "Escape") fecha(); }
+    document.addEventListener("keydown", esc);
+    modal.addEventListener("click", function (e) { if (e.target === modal) fecha(); });
+    modal.querySelector(".pmod-x").onclick = fecha;
+    if (g) g.onclick = function () { location.href = WORKER + "login?ret=" + encodeURIComponent(location.origin + location.pathname); };
+    function ir() {
+      var v = i.value; if (normC(v).length < 6) { er.textContent = "Digite o código completo."; return; }
+      b.disabled = true; er.textContent = "Conferindo…";
+      abrirCodigo(v).then(function (ok) {
+        if (!ok) { er.textContent = "Código incorreto ou de um mês anterior."; b.disabled = false; return; }
+        ls(KEY, v); try { sessionStorage.removeItem(CACHE); } catch (x) {}
+        var sess = ls(SES); var fim = function () { er.style.color = "#6be08a"; er.textContent = "Pronto! Liberando o premium…"; setTimeout(function () { location.reload(); }, 600); };
+        if (sess) api("resgatar", { s: sess, codigo: v }).then(fim, fim); else fim();
+      }, function () { er.textContent = "Não consegui conferir agora. Tente de novo."; b.disabled = false; });
+    }
+    b.onclick = ir; i.onkeydown = function (e) { if (e.key === "Enter") ir(); };
+    setTimeout(function () { i.focus(); }, 50);
+  }
+
+  // retorno do login com o Google, em qualquer pagina (na area de membros quem trata e o gate.js)
+  var msgLogin = null;
+  if (!gateAqui) {
+    var mh = /#sessao=([^&]*)/.exec(location.hash);
+    if (mh) {
+      var h0 = location.hash; history.replaceState(null, "", location.pathname + location.search);
+      var vv = decodeURIComponent(mh[1]);
+      if (vv === "erro") msgLogin = "Não consegui entrar com o Google agora. Tente de novo ou use só o código.";
+      else { ls(SES, vv); try { sessionStorage.removeItem(CACHE); sessionStorage.removeItem("murloc_sv"); } catch (e) {} }
+    }
+  }
+
+  var PREM = [
+    { h: "membros/", t: "Simulador de equipamento", d: "Teste conjuntos antes de farmar", i: "assets/classes/rogue.jpg" },
+    { h: "membros/", t: "Planejador de personagem", d: "Planeje do nível 1 ao 60", i: "assets/classes/paladin.jpg" },
+    { h: "guias/#raide", t: "Planejador de raide", d: "Monte a guilda no mapa", i: "assets/classes/shaman.jpg" }
+  ];
+  var slot = null;
+  function botao(txt, cls, f) { var b = document.createElement("button"); b.type = "button"; b.className = "pm-btn " + cls; b.innerHTML = txt; b.onclick = f; return b; }
+  function pinta(estado) {
+    avisa(estado);
+    var sub = topo && topo.querySelector(".btn.sub"), ses = ls(SES);
+    if (slot) slot.remove();
+    document.querySelectorAll(".pm-aviso").forEach(function (x) { x.remove(); });
+    if (mp) mp.querySelectorAll(".mm-pm").forEach(function (x) { x.remove(); });
+    if (topo) {
+      slot = document.createElement("div"); slot.className = "pm-slot";
+      if (estado === "premium") {
+        var a = document.createElement("a"); a.href = "#"; slot.appendChild(a); topo.insertBefore(slot, sub || null);
+        menu(a, PREM.concat([{ t: "Sair do premium", d: "Tira o código deste aparelho", i: "assets/icone.png", f: sair }]), "", "⭐ Premium");
+        a.classList.add("pm-prem");
+      } else if (estado === "expirado") { slot.appendChild(botao("⚠ Código novo", "exp", function () { abreModal("expirado"); })); topo.insertBefore(slot, sub || null); }
+      else if (ses) { slot.appendChild(botao("🔒 Premium", "", function () { abreModal("codigo"); })); topo.insertBefore(slot, sub || null); }
+      else { slot.appendChild(botao("Entrar", "", function () { abreModal("entrar"); })); topo.insertBefore(slot, sub || null); }
+    }
+    if (estado === "expirado" && topo && !sessionStorage.getItem("murloc_av")) {
+      var av = document.createElement("div"); av.className = "pm-aviso";
+      av.innerHTML = '<span>O código do mês mudou. Digite o novo para voltar ao premium.</span><button type="button">Digitar o novo código</button><button type="button" class="x" aria-label="Fechar">×</button>';
+      av.children[1].onclick = function () { abreModal("expirado"); };
+      av.children[2].onclick = function () { av.remove(); try { sessionStorage.setItem("murloc_av", "1"); } catch (e) {} };
+      topo.insertAdjacentElement("afterend", av);
+    }
+    if (mp) {
+      var par = document.createElement("div"); par.className = "mm-pm";
+      var lk = function (g) { return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; };
+      if (estado === "premium") par.innerHTML = "<p>⭐ Premium</p>" + PREM.map(lk).join("") + '<a href="#" data-sair><b>Sair do premium</b></a>';
+      else par.innerHTML = '<a href="#" data-ab><b>' + (estado === "expirado" ? "⚠ Digitar o código novo" : ses ? "🔒 Premium: digitar o código" : "Entrar / código premium") + "</b></a>";
+      mp.insertBefore(par, mp.firstChild);
+      par.addEventListener("click", function (e) {
+        var x = e.target.closest("a"); if (!x) return;
+        if (x.hasAttribute("data-sair")) { e.preventDefault(); sair(); }
+        if (x.hasAttribute("data-ab")) { e.preventDefault(); mp.classList.remove("on"); var hb2 = document.querySelector(".hb"); if (hb2) hb2.classList.remove("on"); abreModal(estado === "expirado" ? "expirado" : ses ? "codigo" : "entrar"); }
+      });
+    }
+  }
+  if (msgLogin) setTimeout(function () { abreModal("entrar", msgLogin); }, 300);
+  resolve().then(pinta, function () { pinta("nenhum"); });
+  window.murlocPremium = { abrir: abreModal, estado: resolve };
 
   // ---- 2) trilha + botão Voltar
   var main = document.querySelector("main");
