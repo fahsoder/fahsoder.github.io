@@ -6,3 +6,4 @@
 .hub p { margin: 0; font-size: 14px; line-height: 1.4; color: #b9c2d0; }
 .hub i { margin-left: auto; font-style: normal; font-size: 22px; color: #ffd21f; transition: transform .15s; }
 .hub:hover i { transform: translateX(4px); }
+.hubs { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }

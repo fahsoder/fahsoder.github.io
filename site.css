@@ -93,3 +93,21 @@ main.tool > .block + .block { margin-top: 0; }
 .pm-slot .pm-prem { text-decoration: none; }
 @media (max-width: 480px) { .top { gap: 6px; } .top .brand-text { font-size: 18px; } .top .btn.sub { padding: 7px 10px; font-size: 11px; } .hb { margin-right: 4px; width: 38px; height: 38px; } .ac-b { padding: 4px 8px 4px 5px; } }
 .leg { flex-wrap: wrap; } .leg span { min-width: 90px; }
+/* paginas de classe: a trilha nao cola na borda da tela */
+.cls-idx .crumbs, .cls-page .crumbs { padding: 12px clamp(16px, 4vw, 48px); }
+/* home: formas extras de ajudar ficam recolhidas */
+.more-ways { margin-top: 18px; }
+.more-ways > summary { cursor: pointer; padding: 14px 18px; border-radius: 14px; background: #ffffff0a; border: 1px solid #ffffff1a; font-weight: 800; color: #ffd21f; list-style: none; }
+.more-ways > summary::-webkit-details-marker { display: none; }
+.more-ways > summary::before { content: "＋ "; }
+.more-ways[open] > summary::before { content: "－ "; }
+.more-ways > summary small { display: block; font-weight: 400; color: #8e9aac; margin-top: 2px; }
+.more-ways .ways { margin-top: 16px; }
+/* foco visivel para quem usa teclado */
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #ffd21f; outline-offset: 2px; border-radius: 6px; }
+.cls-page .sources, .cls-page .next, .cls-idx .next { padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); box-sizing: border-box; max-width: 1180px; }
+/* alvos de toque maiores (menu do topo, trilha, filtros) */
+.top nav > a, .top nav .dd > a { padding: 8px 4px; }
+.dd-c { padding: 8px 8px 8px 2px; font-size: 12px; }
+.crumbs nav a { padding: 8px 2px; }
+@media (max-width: 860px) { .chips button, .chip { min-height: 38px; } .crumbs nav a { padding: 10px 4px; } }

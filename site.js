@@ -79,7 +79,7 @@
   }
   // estado: "premium" (codigo vale), "expirado" (tem codigo guardado, mas nao e o deste mes) ou "nenhum"
   function resolve() {
-    var c = gateAqui ? null : sessionStorage.getItem(CACHE); if (c) return Promise.resolve(c);
+    var raw = gateAqui ? null : sessionStorage.getItem(CACHE); if (raw) { var ix = raw.indexOf("|"); if (ix > 0 && raw.slice(ix + 1) === (ls(KEY) || "") + "|" + (ls(SES) || "")) return Promise.resolve(raw.slice(0, ix)); }   // o cache vale só enquanto código e sessão guardados forem os mesmos (destravar em /armory/ atualiza o topo das outras páginas)
     var ses = ls(SES), salvo = ls(KEY);
     function dePadrao() {
       if (!salvo) return Promise.resolve("nenhum");
@@ -90,7 +90,7 @@
       if (r && r.ok && r.codigo) return abrirCodigo(r.codigo).then(function (ok) { if (ok) { ls(KEY, r.codigo); return "premium"; } salvo = salvo || r.codigo; return "expirado"; });
       return dePadrao();
     }) : dePadrao();
-    return q.then(function (e) { try { sessionStorage.setItem(CACHE, e); } catch (x) {} return e; });
+    return q.then(function (e) { try { sessionStorage.setItem(CACHE, e + "|" + (ls(KEY) || "") + "|" + (ls(SES) || "")); } catch (x) {} return e; });
   }
   function sair() { ls(KEY, null); ls(SES, null); try { sessionStorage.removeItem(CACHE); sessionStorage.removeItem("murloc_sv"); } catch (e) {} location.reload(); }
   function avisa(e) { try { window.dispatchEvent(new CustomEvent("murloc-premium", { detail: e })); } catch (x) {} }
@@ -227,8 +227,14 @@
     main.appendChild(ex);
   }
 
-  // ---- 4) por que se inscrever
-  if (membro || rel.indexOf("membros") === 0) return;
+  // ---- 3b) rodape igual em todas as paginas
+  if (foot) {
+    var fl = [].slice.call(foot.querySelectorAll("p")).filter(function (x) { return x.querySelector('a[href$="privacidade/"]'); })[0];
+    if (fl) fl.innerHTML = [["", "Início"], ["guias/", "Guias"], ["classes/", "Classes"], ["talentos/", "Talentos"], ["addons/", "Addons"], ["armory/", "Armory"], ["videos/", "Vídeos"], ["sobre/", "Sobre"], ["privacidade/", "Privacidade"]].map(function (l) { return '<a href="' + base + l[0] + '">' + l[1] + "</a>"; }).join(" · ");
+  }
+
+  // ---- 4) por que se inscrever (nao aparece em paginas legais)
+  if (membro || rel.indexOf("membros") === 0 || rel.indexOf("privacidade") === 0) return;
   var cta = document.createElement("section"); cta.className = "why";
   cta.innerHTML = '<div class="why-in"><h2>Por que se inscrever no O MURLOC?</h2><div class="why-g">' +
     '<div><span>🎬</span><b>Vídeos de WoW Forever toda semana</b><small>Notícias, guias e testes do jogo, em português.</small></div>' +
@@ -239,4 +245,11 @@
   var apoie = rel === "" && document.getElementById("apoie");
   if (apoie) apoie.parentNode.insertBefore(cta, apoie);
   else if (foot) foot.parentNode.insertBefore(cta, foot);
+
+  // ---- 5) campos sem rotulo ganham um (leitores de tela): usa o texto de exemplo do campo
+  function rotula() { [].slice.call(document.querySelectorAll("input")).forEach(function (i) {
+    if (i.type === "hidden" || i.getAttribute("aria-label") || i.title || (i.id && document.querySelector('label[for="' + i.id + '"]')) || i.closest("label")) return;
+    var t = i.getAttribute("placeholder"); if (t) i.setAttribute("aria-label", t); }); }
+  rotula();
+  try { new MutationObserver(rotula).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

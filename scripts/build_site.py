@@ -194,7 +194,7 @@ def render_talentos(nome, t):
             cl = calc_link(nome, x, "../../")
             bt = (f'<a class="btn ghost" href="{E(cl)}">Abrir na calculadora</a>' + (f' <a class="tb-w" href="{E(x["link"])}" target="_blank" rel="noopener">Wowhead</a>' if x["link"] else "")) if cl else (f'<a class="btn ghost" href="{E(x["link"])}" target="_blank" rel="noopener">Abrir no Wowhead</a>' if x["link"] else "")
             rows += (f'<li class="build"><span class="bi">{icone}</span><details><summary><b>{E(x["objetivo"])}</b><span class="pt">{E(x["pontos"])}</span></summary>'
-                     f'<p>{E(x["chave"])}</p></details>{bt}</li>')
+                     f'<p>{E(x["chave"])}</p></details><span class="bact">{bt}</span></li>')
         out += f'<article class="spec"><h3>{E(spec)}</h3><ul class="builds">{rows}</ul></article>'
     notas = "".join(f"<li>{E(n)}</li>" for n in t.get("mudancas", []))
     res = f'<div class="specs">{out}</div>'
@@ -230,7 +230,7 @@ def build_talentos():
                 icone = next((v for k, v in ic.items() if k in o), "📜")
                 cl = calc_link(nome, x, "../")
                 alvo = f'href="{E(cl)}"' if cl else f'href="{E(x["link"])}" target="_blank" rel="noopener"'
-                wow = f'<a class="tb-w" href="{E(x["link"])}" target="_blank" rel="noopener" title="Abrir no Wowhead" aria-label="Abrir no Wowhead">Wowhead ↗</a>' if cl else ""
+                wow = f'<a class="tb-w" href="{E(x["link"])}" target="_blank" rel="noopener" title="Abrir no Wowhead" aria-label="Abrir no Wowhead">↗</a>' if cl else ""
                 rows += (f'<div class="tbw"><a class="tb" {alvo} title="{E(x["chave"])}"><span class="tb-i">{icone}</span>'
                          f'<span class="tb-t">{E(x["objetivo"])}</span><span class="tb-p">{E(x["pontos"])}</span></a>{wow}</div>')
             cards += f'<article class="tspec"><h3>{E(sp)}</h3><div class="tbs">{rows}</div></article>'
@@ -318,18 +318,20 @@ def build_addons():
 def build_home():
     p = R / "index.html"; s = p.read_text(encoding="utf-8")
     import re
-    cards = ""; nav = ""
-    if (R / "data" / "talentos.json").exists():
-        cards += '<a class="tool-card" href="talentos/"><h3>Talentos</h3><p>Builds de talento de cada classe e especialização do Forever, com link pra abrir pronta no calculador.</p></a>'
-        nav += '<a href="talentos/">Talentos</a>'
-    cards += '<a class="tool-card" href="talentos/calculadora/"><h3>Calculadora de talentos</h3><p>Monte a build de qualquer classe com os dados oficiais do Forever e compartilhe por link.</p></a>'
-    if (R / "data" / "addons.json").exists():
-        cards += '<a class="tool-card" href="addons/"><h3>Addons</h3><p>Os addons que já funcionam no WoW Forever, por categoria, com o link oficial e a versão conferida.</p></a>'
-        nav += '<a href="addons/">Addons</a>'
-    cards += '<a class="tool-card" href="armory/"><h3>Armory do Forever</h3><p>Busque seu personagem, veja o render 3D com o equipamento e baixe a foto com ou sem os tooltips dos itens.</p></a>'
+    nav = ""
+    if (R / "data" / "talentos.json").exists(): nav += '<a href="talentos/">Talentos</a>'
+    if (R / "data" / "addons.json").exists(): nav += '<a href="addons/">Addons</a>'
     nav += '<a href="armory/">Armory</a>'
-    cards += '<a class="tool-card" href="armory/"><h3>Para membros do clube</h3><p>Dentro do Armory: simulador de equipamento e planejador de personagem. Nos Guias: planejador de raide. Exclusivo do clube do canal.</p></a>'
-    s = re.sub(r"<!--CARDS_EXTRA-->.*?<!--/CARDS_EXTRA-->|<!--CARDS_EXTRA-->", f"<!--CARDS_EXTRA-->{cards}<!--/CARDS_EXTRA-->", s, flags=re.S)
+    hubs = [("profissoes/", "assets/prof/alquimia.jpg", "Profissões", "Qual escolher, Legado e fogueira"),
+            ("classes/", "assets/classes/mage.jpg", "Classes", "Tier set, bônus e masmorras das 9 classes"),
+            ("talentos/", "assets/classes/druid.jpg", "Talentos", "Builds prontas, abertas na calculadora"),
+            ("addons/", "assets/icone.png", "Addons", "Os que funcionam no Forever"),
+            ("talentos/calculadora/", "assets/classes/priest.jpg", "Calculadora de talentos", "Monte e compartilhe sua build"),
+            ("armory/", "assets/classes/warrior.jpg", "Armory", "Seu personagem em 3D, com foto para baixar"),
+            ("videos/", "assets/banner.jpg", "Vídeos e Shorts", "Todos os vídeos do canal"),
+            ("armory/#membro", "assets/classes/rogue.jpg", "Premium", "Simulador, planejadores e mais, para o clube")]
+    cards = "".join(f'<a class="hub" href="{h}"><img src="{im}" alt="" width="64" height="64"><span><h3>{E(t)}</h3><p>{E(d)}</p></span><i>→</i></a>' for h, im, t, d in hubs)
+    s = re.sub(r"<!--HUBS-->.*?<!--/HUBS-->", f"<!--HUBS-->{cards}<!--/HUBS-->", s, flags=re.S)
     s = re.sub(r"<!--NAV_EXTRA-->.*?<!--/NAV_EXTRA-->|<!--NAV_EXTRA-->", f"<!--NAV_EXTRA-->{nav}<!--/NAV_EXTRA-->", s, flags=re.S)
     p.write_text(s, encoding="utf-8")
 
