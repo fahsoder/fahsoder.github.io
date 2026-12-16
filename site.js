@@ -15,7 +15,8 @@
   ];
   var FERR = [
     { h: "talentos/calculadora/", t: "Calculadora de talentos", d: "Monte a sua build", i: "assets/classes/priest.jpg" },
-    { h: "armory/", t: "Armory", d: "Veja seu personagem em 3D", i: "assets/classes/warrior.jpg" }
+    { h: "armory/", t: "Armory", d: "Veja seu personagem em 3D", i: "assets/classes/warrior.jpg" },
+    { h: "meus/", t: "Meus personagens e desejos", d: "Sua conta grátis", i: "assets/classes/rogue.jpg" }
   ];
   var TUDO = GUIAS.concat(FERR);
   var NOMES = { druida: "Druida", cacador: "Caçador", mago: "Mago", paladino: "Paladino", sacerdote: "Sacerdote", ladino: "Ladino", xama: "Xamã", bruxo: "Bruxo", guerreiro: "Guerreiro" };
@@ -197,7 +198,7 @@
   var secao = parts[0];
   if (main && parts.length) {
     var titulo = (document.querySelector("h1") || {}).textContent || document.title;
-    var nomeSec = { guias: "Guias", profissoes: "Profissões", classes: "Classes", talentos: "Talentos", addons: "Addons", armory: "Armory", videos: "Vídeos", sobre: "Sobre", privacidade: "Privacidade" }[secao] || titulo;
+    var nomeSec = { guias: "Guias", profissoes: "Profissões", classes: "Classes", talentos: "Talentos", addons: "Addons", armory: "Armory", meus: "Meus personagens e desejos", videos: "Vídeos", sobre: "Sobre", privacidade: "Privacidade" }[secao] || titulo;
     crumbs = [["Início", base]];
     var guia = ["profissoes", "classes", "talentos", "addons"].indexOf(secao) > -1 && parts[1] !== "calculadora";
     if (guia) crumbs.push(["Guias", base + "guias/"]);
@@ -217,7 +218,7 @@
 
   // ---- 3) continue explorando (fim das páginas de guia)
   var foot = document.querySelector("footer");
-  if (main && foot && ["profissoes", "classes", "talentos", "addons", "armory"].indexOf(secao) > -1) {
+  if (main && foot && ["profissoes", "classes", "talentos", "addons", "armory", "meus"].indexOf(secao) > -1) {
     var atual = rel.indexOf("talentos/calculadora") === 0 ? "talentos/calculadora/" : secao + "/";
     var outros = TUDO.filter(function (g) { return g.h !== atual; });
     var ex = document.createElement("section"); ex.className = "next";

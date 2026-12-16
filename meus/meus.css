@@ -1,0 +1,26 @@
+.mz-tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.mz-tabs button{cursor:pointer;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:italic 800 14px var(--font);text-transform:uppercase}
+.mz-tabs button[aria-selected=true]{border-color:var(--yellow);background:var(--brown);color:var(--yellow)}
+.mz-tabs small{opacity:.7;margin-left:4px}
+.mz-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mz-it{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border:2px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.mz-it.feito{opacity:.6}
+.mz-it.feito .mz-n{text-decoration:line-through}
+.mz-n{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mz-n b{font-size:16px;overflow-wrap:anywhere}
+.mz-n small{color:var(--muted)}
+.mz-n a{color:inherit}
+.mz-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mz-acoes input[type=text]{background:#0b0e14;color:var(--text);border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:600 14px var(--font);width:170px;max-width:100%}
+.mz-mini{cursor:pointer;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:700 13px var(--font);text-decoration:none}
+.mz-mini:hover{border-color:var(--yellow);color:var(--yellow)}
+.mz-mini.x:hover{border-color:#ff6b6b;color:#ff6b6b}
+.mz-q-POOR{color:#9d9d9d}.mz-q-COMMON{color:#fff}.mz-q-UNCOMMON{color:#1eff00}.mz-q-RARE{color:#4ea1ff}.mz-q-EPIC{color:#c377ff}.mz-q-LEGENDARY{color:#ff8000}
+.mz-res{margin:10px 0 0}
+.mz-vazio{padding:22px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:var(--radius)}
+.mz-login{text-align:center;padding:28px 18px}
+.mz-login h2{margin:0 0 8px}
+.mz-status{font-size:13px;color:var(--muted);margin:10px 0 0;min-height:1.2em}
+.mz-status.ok{color:var(--green)}
+.mz-sair{margin-top:18px}
+@media (max-width:560px){.mz-acoes input[type=text]{width:100%}.mz-it{align-items:flex-start}}
