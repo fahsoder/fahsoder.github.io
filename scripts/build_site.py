@@ -39,7 +39,7 @@ def page(title, desc, slug, body, depth, ads=True, nav_extra="", css="", js="", 
   <meta name="description" content="{E(desc)}" />
   <meta property="og:title" content="{E(title)}" />
   <meta property="og:description" content="{E(desc)}" />
-  <meta property="og:image" content="{up}assets/og.jpg" />
+  <meta property="og:image" content="https://omurloc.com.br/assets/og.jpg" />
   <meta name="theme-color" content="#07090d" />
   <meta name="google-adsense-account" content="{PUB}" />
   <link rel="canonical" href="https://omurloc.com.br/{slug}" />

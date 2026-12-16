@@ -93,7 +93,7 @@
   }
   function marca(ctx, W, H) {
     ctx.textAlign = "center"; ctx.font = "600 18px 'Exo 2', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.55)";
-    ctx.fillText("O MURLOC · fahsoder.github.io/armory", W / 2, H - 16);
+    ctx.fillText("O MURLOC · omurloc.com.br/armory", W / 2, H - 16);
   }
   function renderCentro(ctx, im, x0, y0, w, hh) {
     if (!im) return;
