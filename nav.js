@@ -1,3 +1,5 @@
+// Estatisticas de visitas (Cloudflare Web Analytics: sem cookie, sem dados pessoais), so no dominio oficial.
+(function(){if(location.hostname!=="omurloc.com.br")return;var s=document.createElement("script");s.type="module";s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "52f5a581426143e2b89b8ee1f2f4da6b"}');document.head.appendChild(s);})();
 // Cabecalho: quem ja entrou como membro (codigo do mes aceito neste aparelho) nao precisa do botao Inscrever-se;
 (function(){var s=document.createElement("script");s.src=document.currentScript.src.replace(/nav\.js.*$/,"site.js");s.defer=true;document.head.appendChild(s);})();
 // quem entrou com o Google ve um selo "Conectado" no topo, com a opcao de sair.
