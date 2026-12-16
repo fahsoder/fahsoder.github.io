@@ -196,6 +196,18 @@
     new IntersectionObserver((e) => { visivel = e[0].isIntersecting; }).observe(cv);
     if (reduz) { ctx.clearRect(0, 0, W, H); pontosFixos(ctx, W, H, t); } else raf = requestAnimationFrame(quadro);
   }
+  // botao "Ver em 3D": abre o Dressing Room do Wowhead Forever (modelo que gira) com a raca, a classe e os itens do personagem
+  const SLOT3D = { HEAD: 1, SHOULDER: 2, BACK: 3, CHEST: 4, ROBE: 4, SHIRT: 5, TABARD: 6, WRIST: 7, HANDS: 8, WAIST: 9, LEGS: 10, FEET: 11, MAIN_HAND: 12, TWO_HAND: 12, OFF_HAND: 13, RANGED: 14 };
+  const RACA3D = { humano: 1, orc: 2, orc_: 2, anao: 3, "anão": 3, "elfo noturno": 4, "morto-vivo": 5, renegado: 5, tauren: 6, gnomo: 7, troll: 8, human: 1, dwarf: 3, "night elf": 4, undead: 5, gnome: 7 };
+  const CLASSE3D = { guerreiro: 1, paladino: 2, "caçador": 3, cacador: 3, ladino: 4, sacerdote: 5, "xamã": 7, xama: 7, mago: 8, bruxo: 9, druida: 11 };
+  function link3d(c) {
+    const norm = (t) => String(t || "").toLowerCase().trim();
+    const race = c.racaId || RACA3D[norm(c.raca)], cls = c.classeId || CLASSE3D[norm(c.classe)];
+    if (!race || !cls || !window.WH3D) return document.createTextNode("");
+    const equip = {}; for (const i of c.equipamento || []) { const k = SLOT3D[i.slot]; if (k && !equip[k]) equip[k] = i.id; }
+    const a = h("a", { class: "ar-btn sec", href: window.WH3D.url({ race, gender: c.genero === "FEMALE" ? 1 : 0, cls, level: c.nivel || 1, equip }), target: "_blank", rel: "noopener", title: "Abre o modelo 3D no Wowhead: gira, dá zoom e toca animações" }, "Ver em 3D");
+    return a;
+  }
   function palco(c, imgs, controles) {
     const t = tema(c), [esq, dir] = ordenar(c.equipamento);
     const slot = (i, lado) => h("a", { class: "ar-slot " + lado, href: "https://www.wowhead.com/forever/item=" + i.id, target: "_blank", rel: "noopener", title: "Abrir " + i.nome + " no Wowhead" },
@@ -277,7 +289,7 @@
     const tal = (c.talentos || []).map((t) => `${t.pontos} em ${t.arvore}`).join(", ") || "—";
     saida.replaceChildren(
       palco(c, atual.imgs, h("div", { class: "ar-ctl" }, h("label", { class: "ar-check" }, chk, "Tooltips na foto"),
-        h("button", { class: "ar-btn", onclick: baixar }, "Baixar foto"), h("button", { class: "ar-btn sec", onclick: copiar }, "Copiar imagem"), h("button", { class: "ar-btn sec", onclick: link }, "Copiar link"), msg)),
+        h("button", { class: "ar-btn", onclick: baixar }, "Baixar foto"), h("button", { class: "ar-btn sec", onclick: copiar }, "Copiar imagem"), h("button", { class: "ar-btn sec", onclick: link }, "Copiar link"), link3d(c), msg)),
       h("p", { class: "ar-muted" }, `Região ${c.regiao.toUpperCase()} · dados de quando o personagem deslogou pela última vez (${login}) · talentos: ${tal}. Passe o mouse nos itens para ver o tooltip e clique para abrir no Wowhead.`),
       h("div", { class: "ar-grid" },
         h("div", { class: "ar-card", style: "overflow-x:auto" }, h("h3", {}, "Equipamento"), h("table", { class: "ar-table" }, h("tbody", {}, rows))),
