@@ -1,5 +1,5 @@
 (function () {
-  var cards = [].slice.call(document.querySelectorAll('.ad-card')), chips = [].slice.call(document.querySelectorAll('.chip')), q = document.getElementById('adq'), vazio = document.getElementById('advazio'), cat = '*';
+  var cards = [].slice.call(document.querySelectorAll('#agrade .addon-card')), chips = [].slice.call(document.querySelectorAll('.chip')), q = document.getElementById('aq'), vazio = document.getElementById('avazio'), cat = '*';
   function filtra() {
     var t = (q.value || '').trim().toLowerCase(), n = 0;
     cards.forEach(function (c) {

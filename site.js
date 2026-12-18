@@ -10,15 +10,15 @@
   var GUIAS = [
     { h: "profissoes/", t: "Profissões", d: "Qual escolher", i: "assets/prof/alquimia.jpg" },
     { h: "classes/", t: "Classes", d: "Guia de cada classe", i: "assets/classes/mage.jpg" },
-    { h: "talentos/", t: "Talentos", d: "Builds prontas", i: "assets/classes/druid.jpg" },
-    { h: "addons/", t: "Addons", d: "Os que funcionam", i: "assets/icone.png" }
+    { h: "talentos/", t: "Talentos", d: "Builds prontas", i: "assets/classes/druid.jpg" }
   ];
+  var ADD = [{ h: "addons/", t: "Addons", d: "Os nossos e os que funcionam", i: "assets/icone.png" }];
   var FERR = [
     { h: "talentos/calculadora/", t: "Calculadora de talentos", d: "Monte a sua build", i: "assets/classes/priest.jpg" },
     { h: "armory/", t: "Armory", d: "Veja seu personagem em 3D", i: "assets/classes/warrior.jpg" },
     { h: "meus/", t: "Meus personagens e desejos", d: "Sua conta grátis", i: "assets/classes/rogue.jpg" }
   ];
-  var TUDO = GUIAS.concat(FERR);
+  var TUDO = GUIAS.concat(ADD, FERR);
   var NOMES = { druida: "Druida", cacador: "Caçador", mago: "Mago", paladino: "Paladino", sacerdote: "Sacerdote", ladino: "Ladino", xama: "Xamã", bruxo: "Bruxo", guerreiro: "Guerreiro" };
   var st = document.createElement("link"); st.rel = "stylesheet"; st.href = base + "site.css"; document.head.appendChild(st);
 
@@ -42,6 +42,12 @@
   }
   menu(achaLink(/guias\/?$/), GUIAS, base + "guias/");
   menu(achaLink(/armory\/?$/), FERR, "", "Ferramentas");
+  // Addons tem aba propria no topo: nao e guia nem ferramenta
+  (function () {
+    if (!nav || nav.querySelector('a[href$="addons/"]')) return;
+    var ad = document.createElement("a"); ad.href = base + "addons/"; ad.textContent = "Addons";
+    var antes = achaLink(/videos\/?$/); nav.insertBefore(ad, antes ? (antes.closest(".dd") || antes) : null);
+  })();
 
   // ---- 1b) menu de celular (o menu do topo some em telas pequenas)
   var topo = document.querySelector(".top"), mp = null;
@@ -50,7 +56,7 @@
     var sub = topo.querySelector(".btn.sub"); topo.insertBefore(hb, sub || null);
     mp = document.createElement("div"); mp.className = "mm";
     function lk(g) { return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; }
-    mp.innerHTML = '<p>Guias</p>' + GUIAS.map(lk).join("") + '<p>Ferramentas</p>' + FERR.map(lk).join("") +
+    mp.innerHTML = '<p>Guias</p>' + GUIAS.map(lk).join("") + '<p>Addons</p>' + ADD.map(lk).join("") + '<p>Ferramentas</p>' + FERR.map(lk).join("") +
       '<p>Mais</p><a href="' + base + 'videos/"><b>Vídeos</b></a><a href="' + base + '#apoie"><b>Apoie o canal</b></a><a href="' + base + 'sobre/"><b>Sobre</b></a>';
     document.body.appendChild(mp);
     hb.onclick = function (e) { e.stopPropagation(); var on = mp.classList.toggle("on"); hb.classList.toggle("on", on); hb.setAttribute("aria-expanded", on); };
@@ -200,7 +206,7 @@
     var titulo = (document.querySelector("h1") || {}).textContent || document.title;
     var nomeSec = { guias: "Guias", profissoes: "Profissões", classes: "Classes", talentos: "Talentos", addons: "Addons", armory: "Armory", meus: "Meus personagens e desejos", videos: "Vídeos", sobre: "Sobre", privacidade: "Privacidade" }[secao] || titulo;
     crumbs = [["Início", base]];
-    var guia = ["profissoes", "classes", "talentos", "addons"].indexOf(secao) > -1 && parts[1] !== "calculadora";
+    var guia = ["profissoes", "classes", "talentos"].indexOf(secao) > -1 && parts[1] !== "calculadora";
     if (guia) crumbs.push(["Guias", base + "guias/"]);
     if (secao === "talentos" && parts[1] === "calculadora") crumbs.push(["Calculadora de talentos", ""]);
     else if (secao === "classes" && parts.length > 1) { crumbs.push(["Classes", base + "classes/"]); crumbs.push([NOMES[parts[1]] || parts[1], ""]); }

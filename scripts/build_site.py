@@ -261,7 +261,6 @@ def build_guias():
     cards = [("../profissoes/", "assets/prof/alquimia.jpg", "Qual profissão escolher?", "Escolha pela meta e pela classe. Calculadora de Legado e bônus da fogueira."),
              ("../classes/", "assets/classes/mage.jpg", "Guia por classe", "Tier set, profissão, bônus e conjuntos de masmorra das 9 classes.")]
     if (R / "data" / "talentos.json").exists(): cards.append(("../talentos/", "assets/classes/druid.jpg", "Talentos", "Builds por classe e especialização, prontas para abrir."))
-    if (R / "data" / "addons.json").exists(): cards.append(("../addons/", "assets/icone.png", "Addons", "Os que funcionam no Forever, com link oficial."))
     ferr = [("../talentos/calculadora/", "assets/classes/priest.jpg", "Calculadora de talentos", "Monte a build com dados oficiais e compartilhe o link."),
             ("../armory/", "assets/classes/warrior.jpg", "Armory do Forever", "Busque seu personagem, veja o render 3D e baixe a foto.")]
     mk = lambda lst: "".join(f'<a class="hub" href="{h}"><img src="../{im}" alt="" width="64" height="64"><span><h3>{E(t)}</h3><p>{E(d)}</p></span><i>→</i></a>' for h, im, t, d in lst)
@@ -274,7 +273,7 @@ def build_guias():
       <div id="membros" data-ferramentas="raide"><div class="mloading" role="status" aria-live="polite"><div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Abrindo a área de membros</small></div></div></section>
     <script src="../membros/gate.js"></script>"""
     (R / "guias").mkdir(exist_ok=True)
-    (R / "guias" / "index.html").write_text(page("Guias do WoW Forever — O MURLOC", "Guias e ferramentas do WoW Forever: profissões, classes, talentos e addons.", "guias/", body, 1, ads=False,
+    (R / "guias" / "index.html").write_text(page("Guias do WoW Forever — O MURLOC", "Guias e ferramentas do WoW Forever: profissões, classes e talentos.", "guias/", body, 1, ads=False,
                                                 nav_extra=nav_extra().replace("{up}", "../"), css='<link rel="stylesheet" href="guias.css" />'), encoding="utf-8")
 
 
@@ -282,35 +281,45 @@ def build_addons():
     f = R / "data" / "addons.json"
     if not f.exists(): return
     a = json.load(open(f, encoding="utf-8"))
-    cats = [c["cat"] for c in a["categorias"]]
-    chips = '<button class="chip on" data-cat="*">Todos</button>' + "".join(f'<button class="chip" data-cat="{i}">{E(c)}</button>' for i, c in enumerate(cats)) + '<button class="chip" data-cat="sem">Sem versão confirmada</button>'
-    b = f"""    <section class="tool-head"><p class="kicker">Addons · WoW Forever</p><h1>Addons do WoW Forever</h1>
-      <p class="lead">Só entra aqui addon com versão para o Forever, conferida em {a["conferido"]}. Escolha uma categoria ou busque pelo nome.</p></section>
-    <div class="ad-bar"><input id="adq" type="search" placeholder="Buscar addon…" aria-label="Buscar addon" /><div class="chips">{chips}</div></div>
-    <div class="ad-grid" id="adgrid">
-"""
+    # nomes de classe sem o prefixo "ad-": bloqueadores de anuncio escondem esses elementos
+    proprios = [x for c in a["categorias"] for x in c["addons"] if x.get("proprio")]
+    cats = [(i, c) for i, c in enumerate(a["categorias"]) if any(not x.get("proprio") for x in c["addons"])]
+    chips = '<button class="chip on" data-cat="*">Todos</button>' + "".join(f'<button class="chip" data-cat="{i}">{E(c["cat"])}</button>' for i, c in cats) + '<button class="chip" data-cat="sem">Sem versão confirmada</button>'
+
     def card(i, x, sem=False):
         proprio = x.get("proprio")
-        link = x["link"] if not proprio else x["link"]
         alvo = "" if proprio else ' target="_blank" rel="noopener nofollow"'
         btn = ("Baixar addon" if proprio else ("Ver página" if sem else "Baixar no CurseForge"))
         txt = x["situacao"] if sem else x["faz"]
-        det = "" if sem else f'<details><summary>Versão do Forever</summary><p>{E(x["evid"])}</p></details>'
-        cls = "ad-card" + (" semv" if sem else "") + (" meu" if proprio else "")
-        return (f'<article class="{cls}" data-cat="{"sem" if sem else i}" data-n="{E(x["n"]).lower()}"><div class="ad-ic" style="--h:{(sum(map(ord, x["n"])) * 37) % 360}">{E(x["n"][:1])}</div>'
+        det = f'<p class="addon-note">{E(x["evid"])}</p>' if proprio else ("" if sem else f'<details><summary>Versão do Forever</summary><p>{E(x["evid"])}</p></details>')
+        cls = "addon-card" + (" semv" if sem else "") + (" meu" if proprio else "")
+        return (f'<article class="{cls}" data-cat="{"sem" if sem else i}" data-n="{E(x["n"]).lower()}"><div class="addon-ic" style="--h:{(sum(map(ord, x["n"])) * 37) % 360}">{E(x["n"][:1])}</div>'
                 f'<h3>{E(x["n"])}{"<span class=tag>Feito por nós</span>" if proprio else ("<span class=tag warn>Sem versão</span>" if sem else "")}</h3><p>{E(txt)}</p>{det}'
-                f'<a class="ad-btn" href="{E(link)}"{alvo}>{btn}</a></article>')
+                f'<a class="addon-btn" href="{E(x["link"])}"{alvo}>{btn}</a></article>')
+
+    b = f"""    <section class="tool-head"><p class="kicker">Addons · WoW Forever</p><h1>Addons do WoW Forever</h1>
+      <p class="lead">Primeiro os addons feitos pelo O MURLOC. Abaixo, os de outros autores que funcionam no Forever, com versão conferida em {a["conferido"]}.</p></section>
+    <section class="addon-sec" id="nossos"><div class="addon-head"><h2>Feitos pelo O MURLOC</h2><span class="hint">Criados e testados por nós no Forever</span></div>
+    <div class="addon-grid addon-own">
+"""
+    for x in proprios: b += "      " + card(0, x) + "\n"
+    b += '    </div></section>\n'
+    b += f"""    <section class="addon-sec" id="outros"><div class="addon-head"><h2>Outros addons que funcionam no Forever</h2><span class="hint">De outros autores. Escolha uma categoria ou busque pelo nome.</span></div>
+    <div class="addon-bar"><input id="aq" type="search" placeholder="Buscar addon…" aria-label="Buscar addon" /><div class="chips">{chips}</div></div>
+    <div class="addon-grid" id="agrade">
+"""
     n = 0
-    for i, c in enumerate(a["categorias"]):
+    for i, c in cats:
         for x in c["addons"]:
+            if x.get("proprio"): continue
             b += "      " + card(i, x) + "\n"; n += 1
             if n == 6: b += "      " + AD + "\n"
     for x in a["sem_confirmacao"]: b += "      " + card("sem", x, True) + "\n"
-    b += '    </div>\n    <p class="ad-vazio" id="advazio" hidden>Nenhum addon com esse nome.</p>\n'
-    b += '    <p class="sources">Fontes: ' + "; ".join(E(x) for x in a["fontes"]) + '. Os addons são de seus autores; o O MURLOC só indica. Baixe sempre do link oficial.</p>'
+    b += '    </div>\n    <p class="addon-vazio" id="avazio" hidden>Nenhum addon com esse nome.</p></section>\n'
+    b += '    <p class="sources">Fontes: ' + "; ".join(E(x) for x in a["fontes"]) + '. Os addons de outros autores são deles; o O MURLOC só indica. Baixe sempre do link oficial.</p>'
     (R / "addons").mkdir(exist_ok=True)
-    (R / "addons" / "index.html").write_text(page("Addons do WoW Forever: lista dos que funcionam (2026) — O MURLOC",
-        "Lista de addons que funcionam no WoW Forever: Questie, Auctionator, DBM, Details, ForeverAuras e mais, por categoria, com link oficial e versão conferida.",
+    (R / "addons" / "index.html").write_text(page("Addons do WoW Forever: os do canal e os que funcionam (2026) — O MURLOC",
+        "Addons do WoW Forever: os feitos pelo O MURLOC e uma lista dos que funcionam (Questie, Auctionator, DBM, Details e mais), com link oficial e versão conferida.",
         "addons/", b, 1, nav_extra=nav_extra().replace("{up}", "../"),
         css='<link rel="stylesheet" href="addons.css" />', js='<script src="addons.js" defer></script>'), encoding="utf-8")
 
