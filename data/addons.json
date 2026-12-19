@@ -15,6 +15,20 @@
      "link": "MurlocArcano-v2.3.zip",
      "evid": "Feito por nós para o Forever, testado no jogo (v2.3). Baixe, extraia a pasta MurlocArcano em Interface\\AddOns e reinicie o jogo.",
      "proprio": true
+    },
+    {
+     "n": "Murloc Rota",
+     "faz": "Diz em quais masmorras ir para completar seus conjuntos: lista o que falta, em qual chefe cai e monta a rota masmorra por masmorra. Só mostra informação. Digite /rota.",
+     "link": "MurlocRota-v0.1.zip",
+     "evid": "Feito por nós para o Forever (v0.1). Ainda em teste: a lógica foi conferida em simulação, falta o teste dentro do jogo. Baixe, extraia a pasta MurlocRota em Interface\\AddOns e reinicie o jogo.",
+     "proprio": true
+    },
+    {
+     "n": "Murloc Cooldowns",
+     "faz": "Barra simples com as recargas importantes do grupo: interrupções, defensivos, ressurreição em combate e bloodlust. Só mostra informação. Digite /mcd ajuda.",
+     "link": "MurlocCooldowns-v0.1.zip",
+     "evid": "Feito por nós para o Forever (v0.1). Ainda em teste: conferido só em simulação; as recargas de outros jogadores são valores aproximados e o cliente pode esconder alguns dados em combate. Baixe, extraia a pasta MurlocCooldowns em Interface\\AddOns e reinicie o jogo.",
+     "proprio": true
     }
    ]
   },

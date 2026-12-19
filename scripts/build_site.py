@@ -299,7 +299,7 @@ def build_addons():
 
     b = f"""    <section class="tool-head"><p class="kicker">Addons · WoW Forever</p><h1>Addons do WoW Forever</h1>
       <p class="lead">Primeiro os addons feitos pelo O MURLOC. Abaixo, os de outros autores que funcionam no Forever, com versão conferida em {a["conferido"]}.</p></section>
-    <section class="addon-sec" id="nossos"><div class="addon-head"><h2>Feitos pelo O MURLOC</h2><span class="hint">Criados e testados por nós no Forever</span></div>
+    <section class="addon-sec" id="nossos"><div class="addon-head"><h2>Feitos pelo O MURLOC</h2><span class="hint">Criados por nós para o Forever</span></div>
     <div class="addon-grid addon-own">
 """
     for x in proprios: b += "      " + card(0, x) + "\n"
