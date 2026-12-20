@@ -92,7 +92,7 @@
       if (!salvo) return Promise.resolve("nenhum");
       return abrirCodigo(salvo).then(function (ok) { return ok ? "premium" : "expirado"; }, function () { return "nenhum"; });
     }
-    var q = ses ? api("acesso?s=" + encodeURIComponent(ses)).then(function (r) {
+    var q = ses ? api("acesso", { s: ses }).then(function (r) {
       if (r && r.erro === "sessao") { ls(SES, null); ses = null; return dePadrao(); }
       if (r && r.ok && r.codigo) return abrirCodigo(r.codigo).then(function (ok) { if (ok) { ls(KEY, r.codigo); return "premium"; } salvo = salvo || r.codigo; return "expirado"; });
       return dePadrao();

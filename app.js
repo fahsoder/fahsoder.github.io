@@ -18,6 +18,7 @@
     }
     return "agora mesmo";
   };
+  const ID_OK = /^[A-Za-z0-9_-]{11}$/;
   const isNew = (v) => Date.now() - new Date(v.published) < NEW_DAYS * 864e5;
   const thumb = (v, hi) => `https://i.ytimg.com/vi/${v.id}/${hi ? "maxresdefault" : "hqdefault"}.jpg`;
   const ytUrl = (v) => (v.type === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`);
@@ -122,7 +123,7 @@
   fetch(`${ROOT}data/videos.json?t=${Date.now()}`)
     .then((r) => r.json())
     .then((db) => {
-      all = Object.values(db.videos || {}).sort((a, b) => new Date(b.published) - new Date(a.published));
+      all = Object.values(db.videos || {}).filter((v) => v && ID_OK.test(String(v.id))).sort((a, b) => new Date(b.published) - new Date(a.published));
       const videos = all.filter((v) => v.type !== "short");
       const shorts = all.filter((v) => v.type === "short");
 

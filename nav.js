@@ -1,3 +1,5 @@
+// Seguranca: se a pagina for aberta dentro de outro site (clickjacking), esconde tudo e abre a pagina de verdade.
+(function(){try{if(window.top!==window.self){document.documentElement.style.display="none";window.top.location.replace(window.self.location.href);}}catch(e){document.documentElement.style.display="none";}})();
 // Estatisticas de visitas (Cloudflare Web Analytics: sem cookie, sem dados pessoais), so no dominio oficial.
 (function(){if(location.hostname!=="omurloc.com.br")return;var s=document.createElement("script");s.type="module";s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "52f5a581426143e2b89b8ee1f2f4da6b"}');document.head.appendChild(s);})();
 // Cabecalho: quem ja entrou como membro (codigo do mes aceito neste aparelho) nao precisa do botao Inscrever-se;
@@ -41,7 +43,7 @@
   try {
     if (!sessionStorage.getItem("murloc_sv")) {
       sessionStorage.setItem("murloc_sv", "1");
-      fetch(WORKER + "acesso?s=" + encodeURIComponent(ses)).then(function (r) { return r.json(); }).then(function (j) {
+      fetch(WORKER + "acesso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ s: ses }) }).then(function (r) { return r.json(); }).then(function (j) {
         if (j && j.erro === "sessao") { L.removeItem("murloc_sessao"); box.remove(); }
       }).catch(function () {});
     }

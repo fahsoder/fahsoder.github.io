@@ -81,7 +81,7 @@
     }
     const sessao = localStorage.getItem(SES), salvo = localStorage.getItem(KEY);
     if (sessao) { // a conta ja digitou o codigo deste mes?
-      const r = await api("acesso?s=" + encodeURIComponent(sessao));
+      const r = await api("acesso", { s: sessao });
       if (r && r.ok) { try { const p = await abrir(r.codigo); if (p) { localStorage.setItem(KEY, r.codigo); return iniciar(p); } } catch (e) {} }
       if (r && r.erro === "sessao") localStorage.removeItem(SES);
     }

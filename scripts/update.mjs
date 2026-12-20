@@ -49,7 +49,7 @@ export function parseFeed(xml) {
     views: Number(attr(e, "media:statistics", "views")) || 0,
     likes: Number(attr(e, "media:starRating", "count")) || 0,
   }));
-  return { channelTitle, entries: entries.filter((e) => e.id) };
+  return { channelTitle, entries: entries.filter((e) => /^[A-Za-z0-9_-]{11}$/.test(e.id)) };
 }
 
 async function getFeed(url) {

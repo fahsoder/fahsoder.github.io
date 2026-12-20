@@ -4,6 +4,8 @@ import re, json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 DOM = "https://omurloc.com.br"
 IMG = DOM + "/assets/og.jpg"
+# CSP leve (so o que nao quebra anuncios/fontes/YouTube): sem plugins, sem <base> falso, formularios so para o proprio site
+CSP = '<meta http-equiv="Content-Security-Policy" content="object-src \'none\'; base-uri \'self\'; form-action \'self\'" />'
 for f in sorted(R.rglob("index.html")):
     rel = f.relative_to(R).parent.as_posix()
     if rel.startswith((".git", "node_modules", "membros/prints")): continue
@@ -12,6 +14,8 @@ for f in sorted(R.rglob("index.html")):
     h0, h1 = s.index("<head>"), s.index("</head>")
     head = s[h0:h1]
     alvo = DOM + "/armory/" if rel == "membros" else url   # membros so redireciona para a Armory
+    head = re.sub(r'\s*<meta http-equiv="Content-Security-Policy"[^>]*>', "", head)
+    head = head.replace("<head>", "<head>\n  " + CSP, 1)
     head = re.sub(r'\s*<link rel="canonical"[^>]*>', "", head)
     head = re.sub(r'\s*<meta property="og:(url|image|site_name|locale)"[^>]*>', "", head)
     head = re.sub(r'\s*<meta name="twitter:[a-z:]+"[^>]*>', "", head)
