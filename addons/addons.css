@@ -32,3 +32,11 @@
 .addon-own .addon-card { border-width: 2px; background: linear-gradient(#1a1230, #0c1118); }
 .addon-note { font-size: 13px; color: #98a3b3; }
 .sources { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+/* addon unico do canal: cartao largo com a foto da janela */
+.addon-own .unico { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; border-color: #3fe0c599; background: linear-gradient(#0c2c35, #07141b); box-shadow: 0 0 26px #3fe0c526; }
+.unico img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.unico-tx { display: flex; flex-direction: column; gap: 12px; }
+.unico h3 { font-size: 26px; margin: 0; }
+.unico ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; color: #cfd6e0; }
+.unico .tag { background: #3fe0c52b; color: #8ff0df; }
+@media (max-width: 800px) { .addon-own .unico { grid-template-columns: minmax(0, 1fr); } }

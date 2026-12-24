@@ -10,24 +10,10 @@
    "cat": "Do canal",
    "addons": [
     {
-     "n": "Murloc Arcano",
-     "faz": "Para Mago Arcano: cargas e tempo do Impacto Arcano, e um arco de luz ao lado do personagem quando procam a Salva de Mísseis (roxo) e a Concentração Arcana (azul). Funciona em combate.",
-     "link": "MurlocArcano-v2.3.zip",
-     "evid": "Feito por nós para o Forever, testado no jogo (v2.3). Baixe, extraia a pasta MurlocArcano em Interface\\AddOns e reinicie o jogo.",
-     "proprio": true
-    },
-    {
-     "n": "Murloc Rota",
-     "faz": "Diz em quais masmorras ir para completar seus conjuntos: lista o que falta, em qual chefe cai e monta a rota masmorra por masmorra. Só mostra informação. Digite /rota.",
-     "link": "MurlocRota-v0.1.zip",
-     "evid": "Feito por nós para o Forever (v0.1). Ainda em teste: a lógica foi conferida em simulação, falta o teste dentro do jogo. Baixe, extraia a pasta MurlocRota em Interface\\AddOns e reinicie o jogo.",
-     "proprio": true
-    },
-    {
-     "n": "Murloc Cooldowns",
-     "faz": "Barra simples com as recargas importantes do grupo: interrupções, defensivos, ressurreição em combate e bloodlust. Só mostra informação. Digite /mcd ajuda.",
-     "link": "MurlocCooldowns-v0.1.zip",
-     "evid": "Feito por nós para o Forever (v0.1). Ainda em teste: conferido só em simulação; as recargas de outros jogadores são valores aproximados e o cliente pode esconder alguns dados em combate. Baixe, extraia a pasta MurlocCooldowns em Interface\\AddOns e reinicie o jogo.",
+     "n": "Murloc",
+     "faz": "Um addon só, com cinco ferramentas. Você liga as que quiser e configura cada uma na mesma janela. Digite /murloc. Procs da classe: arcos de luz ao lado do personagem quando o seu proc aparece, com cor, lado e distância à sua escolha. Coleta: o que dá ponto no seu nível de Mineração e Herborismo, e uma seta para voltar aos pontos em que você já coletou. Loot da masmorra: quem escolheu Necessidade ou Ganância, quanto cada um tirou, quem levou e o histórico. Recargas do grupo: interrupções, defensivos e ressurreição em combate dos seus aliados. Rota de conjuntos: em quais masmorras ir para completar os seus conjuntos.",
+     "link": "Murloc-v1.0.0.zip",
+     "evid": "Versão 1.0.0, feita para o Forever. Conferida em simulação com milhares de verificações; o teste completo dentro do jogo ainda está em andamento. Os avisos de Mago Arcano já foram validados em combate; os das outras classes ainda são experimentais. As recargas do grupo são aproximadas e o jogo pode esconder parte delas em combate. Extraia a pasta Murloc em World of Warcraft\\_forever_\\Interface\\AddOns, apague as pastas dos addons Murloc antigos e reinicie o jogo.",
      "proprio": true
     }
    ]
