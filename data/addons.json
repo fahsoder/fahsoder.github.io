@@ -15,13 +15,6 @@
      "link": "https://www.curseforge.com/wow/addons/murloc",
      "evid": "Versão 1.7.0, feita para o Forever. Conferida em simulação com dezenas de milhares de verificações; o teste completo dentro do jogo ainda está em andamento. A nota dos itens é uma estimativa: efeitos especiais e bônus de conjunto não entram na conta. Os avisos de Mago Arcano já foram validados em combate; os das outras classes ainda são experimentais. As recargas do grupo são aproximadas e o jogo pode esconder parte delas em combate. No app da CurseForge, escolha o WoW Forever e clique em instalar. Se baixar o arquivo, extraia a pasta Murloc em World of Warcraft\\_forever_\\Interface\\AddOns, apague as pastas dos addons Murloc antigos e reinicie o jogo.",
      "proprio": true
-    },
-    {
-     "n": "Murloc Express",
-     "faz": "O chat de comércio vira um mural de serviços: comida e água, portal, invocação, tanque, curador, encantamento e profissões. Ache quem oferece e chame com um clique, ou abra a sua loja. Funciona em português e em inglês. Digite /mex. Mural: lê os canais Geral, Comércio e Serviços e separa quem oferece de quem procura, com o preço e a mensagem original. Funciona mesmo que mais ninguém use o addon. Minha loja: marque o que você oferece e o preço. Quando alguém pedir no chat, aparece um aviso. Pedidos: acompanhe do primeiro contato até o fim, convide o jogador e guarde uma nota de quem foi bom de negócio. Você no controle: nenhuma mensagem, convite ou anúncio sai sem o seu clique ou a sua tecla Enter.",
-     "link": "https://www.curseforge.com/wow/addons/murloc-express",
-     "evid": "Versão 0.3.0: com a loja aberta, os seus serviços aparecem no topo do seu mural. Passou em testes simulados e o leitor do chat foi conferido com mais de 1.500 mensagens reais. As mensagens e os pedidos entre dois jogadores ainda precisam ser confirmados no jogo. Só ouro do jogo, sem taxa e sem recursos pagos.",
-     "proprio": true
     }
    ]
   },
