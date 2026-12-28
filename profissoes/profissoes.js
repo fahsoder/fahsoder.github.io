@@ -63,7 +63,7 @@
       ouro: "Custo zero: pescar e vender pra quem upa Culinária.",
       combina: "Culinária", fog: ["Aquário", "8% em todos os atributos (não acumula com Bênção dos Reis)"] },
   ];
-  const ICON = (i) => `../assets/prof/${i}.jpg`;
+  const ICON = (i) => `${window.MT ? "../" : ""}../assets/prof/${i}.jpg`;
 
   // ---- qual escolher
   const RAIDE = { Druida: "Couraria", "Caçador": "Couraria", Ladino: "Couraria", "Xamã": "Couraria", Mago: "Alfaiataria", Sacerdote: "Alfaiataria", Bruxo: "Alfaiataria", Paladino: "Ferraria", Guerreiro: "Ferraria" };

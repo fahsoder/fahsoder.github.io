@@ -111,3 +111,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .dd-c { padding: 8px 8px 8px 2px; font-size: 12px; }
 .crumbs nav a { padding: 8px 2px; }
 @media (max-width: 860px) { .chips button, .chip { min-height: 38px; } .crumbs nav a { padding: 10px 4px; } }
+/* troca de idioma */
+.lg { display: inline-flex; align-items: center; margin-right: 8px; padding: 7px 11px; border: 2px solid #ffffff44; border-radius: 999px; background: #10141b; color: #fff; font: 800 13px var(--font); text-decoration: none; transition: border-color .15s; }
+.lg:hover { border-color: #ffd21f; }
+.mm .lg-m { font-weight: 800; border-top: 1px solid #ffffff14; }
+@media (max-width: 480px) { .lg { margin-right: 4px; padding: 6px 8px; font-size: 12px; } }
+@media (max-width: 480px) { .top .brand { gap: 6px; } .top .brand img { width: 32px; height: 32px; } .top .brand-text { font-size: 15px; } .top .btn.sub svg { display: none; } }

@@ -2,6 +2,7 @@
   "use strict";
   var WORKER = "https://omurloc-armory.fahsoder.workers.dev/", SES = "murloc_sessao";
   var app = document.getElementById("app");
+  var LOC = window.MT ? "en_US" : "pt_BR";   // pagina /en/ busca itens pelo nome em ingles
   var ses = ""; try { ses = localStorage.getItem(SES) || ""; } catch (e) {}
   var D = { personagens: [], desejos: [] }, aba = "p", tSalvar = 0, status = null;
   var QN = { POOR: "Ruim", COMMON: "Comum", UNCOMMON: "Incomum", RARE: "Raro", EPIC: "Épico", LEGENDARY: "Lendário" };
@@ -120,12 +121,12 @@
       var t = q.value.trim(); if (!t) return;
       msgBusca = "Buscando…"; resultados = []; pinta();
       var m = /item[=\/](\d{1,8})/i.exec(t) || /^(\d{1,8})$/.exec(t);
-      var interno = "name.pt_BR=" + encodeURIComponent(t.replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 40)) + "&orderby=id";
-      var url = m ? WORKER + "static?p=" + encodeURIComponent("data/wow/item/" + m[1]) + "&ns=static-forever&loc=pt_BR"
-        : WORKER + "static?p=" + encodeURIComponent("data/wow/search/item") + "&ns=static-forever&loc=pt_BR&q=" + encodeURIComponent(interno);
+      var interno = "name." + LOC + "=" + encodeURIComponent(t.replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 40)) + "&orderby=id";
+      var url = m ? WORKER + "static?p=" + encodeURIComponent("data/wow/item/" + m[1]) + "&ns=static-forever&loc=" + LOC
+        : WORKER + "static?p=" + encodeURIComponent("data/wow/search/item") + "&ns=static-forever&loc=" + LOC + "&q=" + encodeURIComponent(interno);
       fetch(url).then(function (r) { return r.json(); }).then(function (j) {
         if (m) { resultados = j && j.id ? [{ id: j.id, nome: j.name, q: (j.quality || {}).type || "COMMON", nivel: j.level }] : []; }
-        else resultados = ((j && j.results) || []).slice(0, 12).map(function (x) { var d = x.data || {}; return { id: d.id, nome: (d.name || {}).pt_BR || (d.name || {}).en_US, q: (d.quality || {}).type || "COMMON", nivel: d.level }; }).filter(function (x) { return x.id && x.nome; });
+        else resultados = ((j && j.results) || []).slice(0, 12).map(function (x) { var d = x.data || {}; return { id: d.id, nome: (d.name || {})[LOC] || (d.name || {}).en_US, q: (d.quality || {}).type || "COMMON", nivel: d.level }; }).filter(function (x) { return x.id && x.nome; });
         msgBusca = resultados.length ? "" : "Não achei esse item. Tente outro nome, o ID ou o link do Wowhead."; pinta();
       }).catch(function () { msgBusca = "Não consegui buscar agora. Tente de novo."; pinta(); });
     }

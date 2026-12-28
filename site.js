@@ -2,9 +2,11 @@
 // "Continue explorando" no fim das páginas de guia e o bloco "Por que se inscrever".
 (function () {
   var cs = document.currentScript; if (!cs) return;
-  var base = cs.src.replace(/site\.js.*$/, "");
+  var raiz = cs.src.replace(/site\.js.*$/, "");   // arquivos (imagens, css, dados) ficam sempre na raiz
+  var base = raiz;                                 // paginas: na versao em ingles ficam em /en/
   var rel = location.href.split(/[?#]/)[0].slice(base.length).replace(/index\.html$/, "");
   if (rel === location.href.split(/[?#]/)[0]) return;
+  var en = rel.indexOf("en/") === 0; if (en) { base = raiz + "en/"; rel = rel.slice(3); }
   var membro = false; try { membro = !!localStorage.getItem("murloc_codigo"); } catch (e) {}
   function E(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var GUIAS = [
@@ -20,7 +22,7 @@
   ];
   var TUDO = GUIAS.concat(ADD, FERR);
   var NOMES = { druida: "Druida", cacador: "Caçador", mago: "Mago", paladino: "Paladino", sacerdote: "Sacerdote", ladino: "Ladino", xama: "Xamã", bruxo: "Bruxo", guerreiro: "Guerreiro" };
-  var st = document.createElement("link"); st.rel = "stylesheet"; st.href = base + "site.css"; document.head.appendChild(st);
+  var st = document.createElement("link"); st.rel = "stylesheet"; st.href = raiz + "site.css"; document.head.appendChild(st);
 
   // ---- 1) menus do topo com lista: Guias e Ferramentas
   var nav = document.querySelector(".top nav");
@@ -33,7 +35,7 @@
     var caret = document.createElement("button"); caret.type = "button"; caret.className = "dd-c"; caret.setAttribute("aria-label", "Abrir lista"); caret.setAttribute("aria-expanded", "false"); caret.textContent = "▾";
     w.appendChild(caret);
     var m = document.createElement("div"); m.className = "dd-m"; m.setAttribute("role", "menu");
-    m.innerHTML = itens.map(function (g, i) { return '<a href="' + (g.f ? "#" : base + g.h) + '" role="menuitem" data-i="' + i + '"><img src="' + base + g.i + '" alt="" width="34" height="34"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>"; }).join("") + (todos ? '<a class="dd-all" href="' + todos + '">Ver todos →</a>' : "");
+    m.innerHTML = itens.map(function (g, i) { return '<a href="' + (g.f ? "#" : base + g.h) + '" role="menuitem" data-i="' + i + '"><img src="' + raiz + g.i + '" alt="" width="34" height="34"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>"; }).join("") + (todos ? '<a class="dd-all" href="' + todos + '">Ver todos →</a>' : "");
     w.appendChild(m);
     m.addEventListener("click", function (e) { var a = e.target.closest("a[data-i]"); if (a && itens[+a.dataset.i].f) { e.preventDefault(); itens[+a.dataset.i].f(); } });
     caret.onclick = function (e) { e.stopPropagation(); document.querySelectorAll(".dd.on").forEach(function (x) { if (x !== w) x.classList.remove("on"); }); var on = w.classList.toggle("on"); caret.setAttribute("aria-expanded", on); };
@@ -55,13 +57,22 @@
     var hb = document.createElement("button"); hb.type = "button"; hb.className = "hb"; hb.setAttribute("aria-label", "Abrir menu"); hb.setAttribute("aria-expanded", "false"); hb.innerHTML = "<span></span><span></span><span></span>";
     var sub = topo.querySelector(".btn.sub"); topo.insertBefore(hb, sub || null);
     mp = document.createElement("div"); mp.className = "mm";
-    function lk(g) { return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; }
+    function lk(g) { return '<a href="' + base + g.h + '"><img src="' + raiz + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; }
     mp.innerHTML = '<p>Guias</p>' + GUIAS.map(lk).join("") + '<p>Addons</p>' + ADD.map(lk).join("") + '<p>Ferramentas</p>' + FERR.map(lk).join("") +
       '<p>Mais</p><a href="' + base + 'videos/"><b>Vídeos</b></a><a href="' + base + '#apoie"><b>Apoie o canal</b></a><a href="' + base + 'sobre/"><b>Sobre</b></a>';
     document.body.appendChild(mp);
     hb.onclick = function (e) { e.stopPropagation(); var on = mp.classList.toggle("on"); hb.classList.toggle("on", on); hb.setAttribute("aria-expanded", on); };
     document.addEventListener("click", function (e) { if (!mp.contains(e.target) && !hb.contains(e.target)) { mp.classList.remove("on"); hb.classList.remove("on"); } });
   }
+
+  // ---- 1b2) troca de idioma: abre a mesma pagina na outra lingua
+  (function () {
+    if (!topo) return;
+    function vai(e) { var r = rel.indexOf("membros") === 0 ? "armory/" : rel; e.currentTarget.href = raiz + (en ? "" : "en/") + r + location.search + location.hash; }
+    function cria(cls, txt) { var a = document.createElement("a"); a.className = cls; a.lang = en ? "pt-BR" : "en"; a.hreflang = a.lang; a.title = en ? "Ver o site em português" : "View this site in English"; a.textContent = txt; vai({ currentTarget: a }); a.addEventListener("click", vai); return a; }
+    var a = cria("lg", en ? "PT" : "EN"); a.setAttribute("aria-label", a.title); topo.insertBefore(a, topo.querySelector(".btn.sub") || null);
+    if (mp) mp.appendChild(cria("lg-m", en ? "🌐 Português" : "🌐 English"));
+  })();
 
   // ---- 1c) Entrar, código premium e menu Premium
   var WORKER = "https://omurloc-armory.fahsoder.workers.dev/", KEY = "murloc_codigo", SES = "murloc_sessao", CACHE = "murloc_prem";
@@ -72,7 +83,7 @@
   var un64 = function (x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); };
   var pacote = null;
   function abrirCodigo(codigo) {   // true se o codigo abre o pacote deste mes (so confere a chave, igual ao gate.js)
-    var p = pacote ? Promise.resolve(pacote) : fetch(base + "membros/pacote.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { return (pacote = j); });
+    var p = pacote ? Promise.resolve(pacote) : fetch(raiz + "membros/pacote.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { return (pacote = j); });
     return p.then(function (pk) {
       return crypto.subtle.importKey("raw", new TextEncoder().encode(normC(codigo)), "PBKDF2", false, ["deriveKey"]).then(function (bk) {
         return crypto.subtle.deriveKey({ name: "PBKDF2", salt: un64(pk.salt), iterations: pk.it, hash: "SHA-256" }, bk, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
@@ -152,8 +163,8 @@
   }
 
   var PREM = [
-    { h: "membros/", t: "Simulador de equipamento", d: "Teste conjuntos antes de farmar", i: "assets/classes/rogue.jpg" },
-    { h: "membros/", t: "Planejador de personagem", d: "Planeje do nível 1 ao 60", i: "assets/classes/paladin.jpg" },
+    { h: "armory/#membro", t: "Simulador de equipamento", d: "Teste conjuntos antes de farmar", i: "assets/classes/rogue.jpg" },
+    { h: "armory/#membro", t: "Planejador de personagem", d: "Planeje do nível 1 ao 60", i: "assets/classes/paladin.jpg" },
     { h: "guias/#raide", t: "Planejador de raide", d: "Monte a guilda no mapa", i: "assets/classes/shaman.jpg" }
   ];
   var slot = null;
@@ -183,7 +194,7 @@
     }
     if (mp) {
       var par = document.createElement("div"); par.className = "mm-pm";
-      var lk = function (g) { return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; };
+      var lk = function (g) { return '<a href="' + base + g.h + '"><img src="' + raiz + g.i + '" alt="" width="32" height="32"><b>' + E(g.t) + "</b></a>"; };
       if (estado === "premium") par.innerHTML = "<p>⭐ Premium</p>" + PREM.map(lk).join("") + '<a href="#" data-sair><b>Sair do premium</b></a>';
       else par.innerHTML = '<a href="#" data-ab><b>' + (estado === "expirado" ? "⚠ Digitar o código novo" : ses ? "🔒 Premium: digitar o código" : "Entrar / código premium") + "</b></a>";
       mp.insertBefore(par, mp.firstChild);
@@ -229,7 +240,7 @@
     var outros = TUDO.filter(function (g) { return g.h !== atual; });
     var ex = document.createElement("section"); ex.className = "next";
     ex.innerHTML = "<h2>Continue explorando</h2><div class=\"next-g\">" + outros.map(function (g) {
-      return '<a href="' + base + g.h + '"><img src="' + base + g.i + '" alt="" width="46" height="46"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>";
+      return '<a href="' + base + g.h + '"><img src="' + raiz + g.i + '" alt="" width="46" height="46"><span><b>' + E(g.t) + "</b><small>" + E(g.d) + "</small></span></a>";
     }).join("") + "</div>";
     main.appendChild(ex);
   }

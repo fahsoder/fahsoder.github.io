@@ -87,7 +87,7 @@
 
   // Player em janela, sem sair do site
   const dlg = $("#player");
-  const ROOT = document.body.dataset.root || "";
+  const ROOT = document.body.dataset.root || (window.MT ? "../" : "");
   function openPlayer(id) {
     if (!dlg) return;
     const v = all.find((x) => x.id === id);

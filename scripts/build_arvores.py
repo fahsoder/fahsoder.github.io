@@ -1,11 +1,12 @@
 """Baixa as arvores de talento OFICIAIS do WoW Forever (API da Blizzard, via Worker do site) e grava data/arvores.json.
 Uso: python scripts/build_arvores.py   (so stdlib; roda quando sair patch novo)"""
-import json, re, urllib.request, urllib.parse, concurrent.futures as cf, pathlib, time
+import sys, json, re, urllib.request, urllib.parse, concurrent.futures as cf, pathlib, time
 W = "https://omurloc-armory.fahsoder.workers.dev/static"
-OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "arvores.json"
+LOC = sys.argv[1] if len(sys.argv) > 1 else "pt_BR"   # python scripts/build_arvores.py en_US grava a versao em ingles
+OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / ("arvores.json" if LOC == "pt_BR" else "arvores_en.json")
 
 def get(path, ns="static-forever", tentativas=4):
-    q = urllib.parse.urlencode({"p": path, "ns": ns, "regiao": "eu"})
+    q = urllib.parse.urlencode({"p": path, "ns": ns, "regiao": "eu", "loc": LOC})
     for i in range(tentativas):
         try:
             with urllib.request.urlopen(urllib.request.Request(f"{W}?{q}", headers={"User-Agent": "omurloc-site"}), timeout=40) as r:

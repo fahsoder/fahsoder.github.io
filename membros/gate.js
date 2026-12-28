@@ -39,7 +39,7 @@
     cab.append(sair); root.append(cab);
     const raizes = {};
     for (const id of FERR) { const d = document.createElement("div"); d.className = "mb-ferr"; const t = document.createElement("h3"); t.className = "mb-ferr-t"; t.textContent = NOMES[id] || id; d.append(t); root.append(d); raizes[id] = d; }
-    new Function("dados", "raizes", p.js)(p.dados, raizes);
+    new Function("dados", "raizes", p.js.replace('"../assets/"', JSON.stringify(BASE.replace(/membros\/$/, "assets/"))))(p.dados, raizes);
     document.documentElement.classList.add("e-membro");
   }
 

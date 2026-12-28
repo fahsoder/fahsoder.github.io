@@ -7,8 +7,9 @@
   const ESQ = ["HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "SHIRT", "TABARD", "WRIST", "MAIN_HAND"];
   const DIR = ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2", "OFF_HAND", "RANGED"];
   const $ = (id) => document.getElementById(id);
+  const EN = !!window.MT, RAIZ = EN ? "../../" : "../", tr = (s) => (EN ? window.MT.t(s) : s);   // EN = pagina /en/ (tradutor carregado antes)
   const form = $("form"), inpNome = $("nome"), selReg = $("regiao"), info = $("info"), saida = $("saida");
-  const carregando = (msg) => { const d = document.createElement("div"); d.className = "mloading"; d.setAttribute("role", "status"); d.innerHTML = '<div class="ml-nad"><img src="../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small></small>'; d.querySelector("small").textContent = msg; return d; };
+  const carregando = (msg) => { const d = document.createElement("div"); d.className = "mloading"; d.setAttribute("role", "status"); d.innerHTML = '<div class="ml-nad"><img src="' + RAIZ + 'assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small></small>'; d.querySelector("small").textContent = msg; return d; };
   let atual = null; // { c, imgs }
 
   function h(tag, attrs, ...kids) {
@@ -88,12 +89,12 @@
     const nome = (c.nome + " " + c.sobrenome).toUpperCase();
     ctx.strokeText(nome, W / 2, 82); ctx.fillStyle = "#fff"; ctx.fillText(nome, W / 2, 82);
     ctx.font = "italic 800 28px 'Exo 2', sans-serif"; ctx.lineWidth = 7;
-    const sub = `NÍVEL ${c.nivel} · ${c.raca} ${c.classe}${c.guilda ? " · <" + c.guilda + ">" : ""}`.toUpperCase();
+    const sub = tr(`Nível ${c.nivel} · ${c.raca} ${c.classe}${c.guilda ? " · <" + c.guilda + ">" : ""}`).toUpperCase();
     ctx.strokeText(sub, W / 2, 122); ctx.fillStyle = "#ffd21f"; ctx.fillText(sub, W / 2, 122);
   }
   function marca(ctx, W, H) {
     ctx.textAlign = "center"; ctx.font = "600 18px 'Exo 2', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.55)";
-    ctx.fillText("O MURLOC · omurloc.com.br/armory", W / 2, H - 16);
+    ctx.fillText("O MURLOC · omurloc.com.br/" + (EN ? "en/" : "") + "armory", W / 2, H - 16);
   }
   function renderCentro(ctx, im, x0, y0, w, hh) {
     if (!im) return;
@@ -283,7 +284,7 @@
       try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); msg.textContent = "Imagem copiada, é só colar."; } catch (e) { msg.textContent = "Seu navegador não deixou copiar. Use o botão Baixar."; }
     }, "image/png");
     const link = () => navigator.clipboard.writeText(location.origin + location.pathname + "?nome=" + encodeURIComponent(c.nome + " " + c.sobrenome) + "&regiao=" + c.regiao).then(() => (msg.textContent = "Link copiado."), () => {});
-    const login = c.ultimoLogin ? new Date(c.ultimoLogin).toLocaleString("pt-BR") : "—";
+    const login = c.ultimoLogin ? new Date(c.ultimoLogin).toLocaleString(EN ? "en-US" : "pt-BR") : "—";
     const rows = c.equipamento.map((i) => h("tr", {}, h("td", {}, i.slotNome), h("td", {}, h("a", { href: "https://www.wowhead.com/forever/item=" + i.id, target: "_blank", rel: "noopener", style: "color:" + (COR[i.qualidade] || "#fff") }, i.nome)), h("td", {}, i.armadura || "")));
     const profs = (c.profissoes || []).map((p) => h("div", {}, h("div", { class: "ar-muted" }, `${p.nome}: ${p.nivel}/${p.max}`), h("div", { class: "ar-bar" }, h("i", { style: `width:${p.max ? Math.round((p.nivel / p.max) * 100) : 0}%` }))));
     const tal = (c.talentos || []).map((t) => `${t.pontos} em ${t.arvore}`).join(", ") || "—";
@@ -297,6 +298,26 @@
           h("p", { class: "ar-muted" }, "Membros do clube: o simulador de equipamento fica logo abaixo e usa esse personagem."))));
     pintar();
   }
+  // versao em ingles: nomes e tooltips dos itens vem da propria Blizzard em en_US (classe e raca continuam em portugues por dentro: as ferramentas de membros usam)
+  async function ingles(c, nome, signal) {
+    const ds = (x) => x && (x.display_string || (x.display && x.display.display_string) || "");
+    let j = null; try { const r = await fetch(`${ARMORY}raw?r=equipment&loc=en_US&regiao=${c.regiao}&nome=${encodeURIComponent(nome)}`, { signal }); if (r.ok) j = await r.json(); } catch (e) { if (e.name === "AbortError") throw e; }
+    const por = {}; for (const i of (j && j.equipped_items) || []) por[i.slot.type] = i;
+    for (const it of c.equipamento || []) {
+      it.nome = it.nomeEn || it.nome; const i = por[it.slot]; if (!i || i.item.id !== it.id) { it.linhas = [[it.nome, "n"]]; continue; }
+      const L = [[i.name, "n"]], w = i.weapon || {};
+      if (i.binding) L.push([i.binding.name, "b"]);
+      if (i.unique_equipped) L.push([i.unique_equipped, "b"]);
+      L.push([[i.inventory_type && i.inventory_type.name, !i.is_subclass_hidden && i.item_subclass && i.item_subclass.name].filter(Boolean).join(" · "), "b"]);
+      for (const x of [w.damage, w.attack_speed, w.dps, i.armor]) L.push([ds(x), "b"]);
+      for (const x of i.stats || []) L.push([ds(x), x.is_equip_bonus ? "g" : "b"]);
+      for (const x of i.enchantments || []) L.push([x.display_string, "g"]);
+      for (const x of i.spells || []) L.push([x.description, "g"]);
+      if (i.set) L.push([i.set.display_string, "y"]);
+      L.push([ds(i.durability), "b"], [ds(i.requirements && i.requirements.level), "b"], [i.description ? '"' + i.description + '"' : "", "y"]);
+      it.linhas = L.filter((x) => x[0]); it.nome = i.name; it.slotNome = i.slot.name; if (i.item_subclass) it.armadura = i.item_subclass.name;
+    }
+  }
   async function buscar(nome, regiao) {
     nome = nome.trim(); if (!nome) return;
     info.textContent = ""; saida.replaceChildren(carregando("Buscando na Battle.net")); form.querySelector("button").disabled = true;
@@ -305,6 +326,7 @@
     try {
       const r = await fetch(`${ARMORY}?nome=${encodeURIComponent(nome)}&regiao=${regiao}`, { signal: ac.signal }), j = await r.json();
       if (!r.ok) { info.textContent = j.msg || "Não consegui buscar esse personagem."; return; }
+      if (EN) await ingles(j, nome, ac.signal);
       info.textContent = ""; history.replaceState(null, "", "?nome=" + encodeURIComponent(nome) + "&regiao=" + regiao);
       await desenharResultado(j); ok = true;
     } catch (e) { info.textContent = e.name === "AbortError" ? "A Battle.net demorou demais para responder. Tente de novo." : "Não consegui falar com a Battle.net. Tente de novo em instantes."; }
