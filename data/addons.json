@@ -20,7 +20,7 @@
      "n": "Murloc Express",
      "faz": "O chat de comércio vira um mural de serviços: comida e água, portal, invocação, tanque, curador, encantamento e profissões. Ache quem oferece e chame com um clique, ou abra a sua loja. Funciona em português e em inglês. Digite /mex. Mural: lê os canais Geral, Comércio e Serviços e separa quem oferece de quem procura, com o preço e a mensagem original. Funciona mesmo que mais ninguém use o addon. Minha loja: marque o que você oferece e o preço. Quando alguém pedir no chat, aparece um aviso. Pedidos: acompanhe do primeiro contato até o fim, convide o jogador e guarde uma nota de quem foi bom de negócio. Você no controle: nenhuma mensagem, convite ou anúncio sai sem o seu clique ou a sua tecla Enter.",
      "link": "https://www.curseforge.com/wow/addons/murloc-express",
-     "evid": "Versão 0.2.0, a primeira beta. Passou em testes simulados e o leitor do chat foi conferido com mais de 1.500 mensagens reais. As mensagens e os pedidos entre dois jogadores ainda precisam ser confirmados no jogo. Só ouro do jogo, sem taxa e sem recursos pagos.",
+     "evid": "Versão 0.3.0: com a loja aberta, os seus serviços aparecem no topo do seu mural. Passou em testes simulados e o leitor do chat foi conferido com mais de 1.500 mensagens reais. As mensagens e os pedidos entre dois jogadores ainda precisam ser confirmados no jogo. Só ouro do jogo, sem taxa e sem recursos pagos.",
      "proprio": true
     }
    ]
