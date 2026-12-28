@@ -29,7 +29,7 @@ def gera(p):
         if alvo.rstrip("/") == "membros": return m[1] + posixpath.relpath("/armory", "/" + r).rstrip("/") + '/#membro"'
         return m[1] + cima + alvo + ("/" if alvo and cam.endswith("/") else "") + x + '"'
     s = re.sub(r'(\s(href|src|poster|data-root)=")([^"]*)"', end, s)
-    s = s.replace('murloc-janela.webp?v=140', 'murloc-janela-en.webp?v=140')   # imagem do addon com a janela em ingles
+    s = s.replace('murloc-janela.webp?v=150', 'murloc-janela-en.webp?v=150')   # imagem do addon com a janela em ingles
     s = s.replace('<html lang="pt-BR"', '<html lang="en"', 1).replace('content="pt_BR"', 'content="en_US"')
     s = s.replace(f'rel="canonical" href="{DOM}/{r}"', f'rel="canonical" href="{DOM}/en/{r}"').replace(f'og:url" content="{DOM}/{r}"', f'og:url" content="{DOM}/en/{r}"')
     s = s.replace('"inLanguage":"pt-BR"', '"inLanguage":"en"').replace(f'"@id":"{DOM}/#site","url":"{DOM}/"', f'"@id":"{DOM}/en/#site","url":"{DOM}/en/"').replace("Guias, classes, talentos, profissões e addons do WoW Forever, em português.", "WoW Forever guides, classes, talents, professions and addons.")
