@@ -1,7 +1,7 @@
 (() => {
   const COR = { Druida: "#ff7d0a", Paladino: "#f58cba", Ladino: "#fff569", Mago: "#69ccf0", Sacerdote: "#ffffff", Bruxo: "#9482c9", Guerreiro: "#c79c6e", "Caçador": "#abd473", "Xamã": "#0070de" };
-  const EN = !!window.MT, RAIZ = EN ? "../../../" : "../../";   // EN = pagina /en/
-  if (EN) Object.assign(COR, { Druid: COR.Druida, Paladin: COR.Paladino, Rogue: COR.Ladino, Mage: COR.Mago, Priest: COR.Sacerdote, Warlock: COR.Bruxo, Warrior: COR.Guerreiro, Hunter: COR["Caçador"], Shaman: COR["Xamã"] });
+  const EN = !!window.MT, RAIZ = EN ? "../../../" : "../../";   // EN = pagina traduzida (/en/, /de/ ou /es/)
+  const PT = { 1: "Guerreiro", 2: "Paladino", 3: "Caçador", 4: "Ladino", 5: "Sacerdote", 7: "Xamã", 8: "Mago", 9: "Bruxo", 11: "Druida" };
   const ICONE = (id) => `https://render.worldofwarcraft.com/forever-eu/icons/56/${id}.jpg`;
   const $ = (s) => document.querySelector(s);
   let D, nomes, cls, pts = {}, nivel = 60;
@@ -86,8 +86,8 @@
   }
 
   $("#tc-arvores").innerHTML = '<div class="mloading" role="status"><div class="ml-nad"><img src="' + RAIZ + 'assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Carregando as árvores de talento</small></div>';
-  fetch(RAIZ + (EN ? "data/arvores_en.json" : "data/arvores.json")).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
-    D = d; nomes = Object.keys(d.classes); cls = 0;
+  fetch(RAIZ + (EN ? "data/arvores_" + window.MT.lang + ".json" : "data/arvores.json")).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
+    D = d; nomes = Object.keys(d.classes); cls = 0; nomes.forEach((n) => { COR[n] = COR[PT[d.classes[n].id]] || COR[n]; });
     nomes.forEach((nm, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tc-cls"; b.dataset.c = nm; b.textContent = nm; b.style.setProperty("--cc", COR[nm]);
       b.onclick = () => { cls = i; pts = {}; guardar(); desenhar(); aviso(""); }; $("#tc-classes").appendChild(b); });
     ler(); $("#tc-nivel").value = nivel; $("#tc-nivel-v").textContent = nivel;

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Talentrechner für WoW Forever — O MURLOC</title>
+  <meta name="description" content="Talentrechner für WoW Forever mit offiziellen Daten: Erstelle einen Build für jede Klasse, sieh dir die Tooltips an und teile ihn per Link." />
+  <meta property="og:title" content="Talentrechner für WoW Forever — O MURLOC" />
+  <meta property="og:description" content="Erstelle mit offiziellen Daten einen Build für jede Klasse in WoW Forever." />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="icon" href="../../../assets/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../../styles.css" />
+  <link rel="stylesheet" href="../../../tools.css" />
+  <link rel="stylesheet" href="../../../armory/armory.css" /><link rel="stylesheet" href="../../../talentos/calculadora/calculadora.css" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://omurloc.com.br/de/talentos/calculadora/" />
+  <meta property="og:url" content="https://omurloc.com.br/de/talentos/calculadora/" />
+  <meta property="og:image" content="https://omurloc.com.br/assets/og.jpg" />
+  <meta property="og:site_name" content="O MURLOC" />
+  <meta property="og:locale" content="de_DE" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://omurloc.com.br/assets/og.jpg" />
+  <link rel="alternate" hreflang="pt-BR" href="https://omurloc.com.br/talentos/calculadora/" />
+  <link rel="alternate" hreflang="en" href="https://omurloc.com.br/en/talentos/calculadora/" />
+  <link rel="alternate" hreflang="de" href="https://omurloc.com.br/de/talentos/calculadora/" />
+  <link rel="alternate" hreflang="es" href="https://omurloc.com.br/es/talentos/calculadora/" />
+  <link rel="alternate" hreflang="x-default" href="https://omurloc.com.br/talentos/calculadora/" />
+  <script src="../../../de/i18n.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../../"><img src="../../../assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
+    <nav><a href="../../guias/">Guides</a><a href="../../armory/">Armory</a><a href="../../videos/">Videos</a><a href="../../#apoie">Unterstützen</a></nav>
+    <a class="btn sub" href="https://www.youtube.com/@omurloc?sub_confirmation=1" target="_blank" rel="noopener">Abonnieren</a>
+  </header>
+  <main class="tool">
+    <section class="tool-head">
+      <p class="kicker">Talente · WoW Forever</p>
+      <h1>Talentrechner</h1>
+      <p class="lead">Erstelle deinen Build, ohne die Seite zu verlassen. Klick auf ein Talent, um einen Punkt zu vergeben, Rechtsklick (oder Umschalt halten und klicken), um einen zu entfernen. Die Daten sind die offiziellen von WoW Forever, auf Deutsch.</p>
+    </section>
+    <section class="block">
+      <div id="tc-classes" class="tc-classes"></div>
+      <div class="ar-card tc-barra">
+        <label>Stufe <input id="tc-nivel" type="range" min="10" max="60" value="60" /> <b id="tc-nivel-v">60</b></label>
+        <span>Punkte: <b id="tc-usados">0</b> vergeben · <b id="tc-sobram">51</b> übrig</span>
+        <span class="tc-bts"><button class="ar-btn sec" id="tc-limpar" type="button">Alles löschen</button><button class="ar-btn" id="tc-link" type="button">Build-Link kopieren</button></span>
+        <span class="ar-muted" id="tc-msg"></span>
+      </div>
+      <div id="tc-arvores" class="tc-arvores"></div>
+      <p class="ar-muted">Fertige Builds zum Leveln, für PvP und Raids findest du auf der Seite <a href="../../">Talente</a>. Daten und Symbole von Battle.net; O MURLOC ist ein Fanprojekt und steht in keiner Verbindung zu Blizzard.</p>
+    </section>
+  </main>
+  <footer>
+    <span class="brand-text">O MURLOC</span>
+    <p><a href="../../">Startseite</a> · <a href="../../guias/">Guides</a> · <a href="../../classes/">Klassen</a> · <a href="../../videos/">Videos</a> · <a href="../../sobre/">Über uns</a> · <a href="../../privacidade/">Datenschutz</a></p>
+    <p class="muted">Daten und Bilder von Battle.net, live abgerufen. O MURLOC ist ein Fanprojekt und steht in keiner Verbindung zu Blizzard Entertainment.</p>
+  </footer>
+  <script src="../../../talentos/calculadora/calculadora.js"></script>
+  <script src="../../../nav.js" defer></script>
+</body>
+</html>

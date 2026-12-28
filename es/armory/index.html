@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Armería de WoW Forever: mira tu personaje y descarga la imagen — O MURLOC</title>
+  <meta name="description" content="Busca tu personaje de WoW Forever por nombre, míralo en 3D con su equipo y descarga la imagen con o sin las descripciones de los objetos." />
+  <meta property="og:title" content="Armería de WoW Forever — O MURLOC" />
+  <meta property="og:description" content="Tu personaje de WoW Forever en 3D y una imagen para descargar, con o sin las descripciones de los objetos." />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="icon" href="../../assets/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <link rel="stylesheet" href="../../tools.css" />
+  <link rel="stylesheet" href="../../armory/armory.css" />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://omurloc.com.br/es/armory/" />
+  <meta property="og:url" content="https://omurloc.com.br/es/armory/" />
+  <meta property="og:image" content="https://omurloc.com.br/assets/og.jpg" />
+  <meta property="og:site_name" content="O MURLOC" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://omurloc.com.br/assets/og.jpg" />
+  <link rel="alternate" hreflang="pt-BR" href="https://omurloc.com.br/armory/" />
+  <link rel="alternate" hreflang="en" href="https://omurloc.com.br/en/armory/" />
+  <link rel="alternate" hreflang="de" href="https://omurloc.com.br/de/armory/" />
+  <link rel="alternate" hreflang="es" href="https://omurloc.com.br/es/armory/" />
+  <link rel="alternate" hreflang="x-default" href="https://omurloc.com.br/armory/" />
+  <script src="../../es/i18n.js"></script>
+  <script src="../../es/textos.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../"><img src="../../assets/icone.png" alt="" width="40" height="40" /><span class="brand-text">O MURLOC</span></a>
+    <nav><a href="../guias/">Guías</a><a href="../armory/">Armería</a><a href="../videos/">Vídeos</a><a href="../#apoie">Apoyar</a></nav>
+    <a class="btn sub" href="https://www.youtube.com/@omurloc?sub_confirmation=1" target="_blank" rel="noopener">Suscribirse</a>
+  </header>
+  <main class="tool">
+    <section class="tool-head">
+      <p class="kicker">Armería · WoW Forever</p>
+      <h1>Armería de WoW Forever</h1>
+      <p class="lead">Escribe el nombre de tu personaje para verlo en 3D con su equipo. Después descarga la imagen, con o sin las descripciones de los objetos, para publicarla en Discord o en redes.</p>
+    </section>
+    <section class="block">
+      <form id="form" class="ar-card">
+        <div class="ar-row">
+          <input id="nome" type="text" placeholder="Nombre y apellido (ej.: Ai Orc)" autocomplete="off" spellcheck="false" />
+          <label>Región <select id="regiao"><option value="us" selected>Américas (US)</option><option value="eu">Europa (EU)</option></select></label>
+          <button class="ar-btn" type="submit">Buscar</button>
+        </div>
+        <p class="ar-muted">En Forever un personaje es solo nombre y apellido; no hay reinos. Debe ser de nivel 10 o más, y los datos solo se actualizan cuando el personaje se desconecta.</p>
+        <p id="info" class="ar-muted"></p>
+      </form>
+      <div id="saida"></div>
+    </section>
+    <section class="block" id="membro">
+      <div class="block-head"><h2>Para miembros del club</h2><span class="hint">usa el personaje que buscaste arriba</span></div>
+      <div id="membros" data-ferramentas="sim,plan"><div class="mloading" role="status" aria-live="polite"><div class="ml-nad"><img src="../../assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small>Abriendo la zona de miembros</small></div></div>
+    </section>
+  </main>
+  <footer>
+    <span class="brand-text">O MURLOC</span>
+    <p><a href="../">Inicio</a> · <a href="../guias/">Guías</a> · <a href="../classes/">Clases</a> · <a href="../videos/">Vídeos</a> · <a href="../sobre/">Acerca de</a> · <a href="../privacidade/">Privacidad</a></p>
+    <p class="muted">Datos e imágenes de Battle.net, consultados al momento. O MURLOC es un proyecto de fans y no está afiliado a Blizzard Entertainment.</p>
+  </footer>
+  <script src="../../armory/wh3d.js"></script>
+  <script src="../../armory/armory.js"></script>
+  <script src="../../membros/gate.js"></script>
+  <script src="../../nav.js" defer></script>
+</body>
+</html>

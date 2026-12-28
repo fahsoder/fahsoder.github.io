@@ -330,3 +330,4 @@ Inimigos comuns (trash)|Regular enemies (trash)
 Inimigos comuns (chance 2%)|Regular enemies (2% chance)
 Inimigos comuns (chance <1%)|Regular enemies (<1% chance)
 Trash Drop|Regular enemies (trash)
+Idioma|Language

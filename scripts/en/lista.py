@@ -1,7 +1,7 @@
 import glob, json, re, sys, pathlib
 from seg import trechos
 R = pathlib.Path(__file__).resolve().parents[2]
-def paginas(): return [p for p in sorted(R.glob("**/index.html")) if not str(p.relative_to(R)).startswith(("en", ".git", "membros"))]
+def paginas(): return [p for p in sorted(R.glob("**/index.html")) if not str(p.relative_to(R)).split("\\")[0].split("/")[0] in ("en", "de", "es", ".git", "membros")]
 if __name__ == "__main__":
     vis = {}
     for p in paginas():

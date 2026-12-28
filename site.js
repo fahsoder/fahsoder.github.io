@@ -3,10 +3,10 @@
 (function () {
   var cs = document.currentScript; if (!cs) return;
   var raiz = cs.src.replace(/site\.js.*$/, "");   // arquivos (imagens, css, dados) ficam sempre na raiz
-  var base = raiz;                                 // paginas: na versao em ingles ficam em /en/
+  var base = raiz;                                 // paginas: traduzidas ficam em /en/, /de/ e /es/
   var rel = location.href.split(/[?#]/)[0].slice(base.length).replace(/index\.html$/, "");
   if (rel === location.href.split(/[?#]/)[0]) return;
-  var en = rel.indexOf("en/") === 0; if (en) { base = raiz + "en/"; rel = rel.slice(3); }
+  var lingua = (/^(en|de|es)\//.exec(rel) || [])[1] || ""; if (lingua) { base = raiz + lingua + "/"; rel = rel.slice(3); }
   var membro = false; try { membro = !!localStorage.getItem("murloc_codigo"); } catch (e) {}
   function E(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var GUIAS = [
@@ -65,13 +65,32 @@
     document.addEventListener("click", function (e) { if (!mp.contains(e.target) && !hb.contains(e.target)) { mp.classList.remove("on"); hb.classList.remove("on"); } });
   }
 
-  // ---- 1b2) troca de idioma: abre a mesma pagina na outra lingua
+  // ---- 1b2) idioma: mostra o atual com a bandeira; a lista abre a mesma pagina nas outras linguas
   (function () {
     if (!topo) return;
-    function vai(e) { var r = rel.indexOf("membros") === 0 ? "armory/" : rel; e.currentTarget.href = raiz + (en ? "" : "en/") + r + location.search + location.hash; }
-    function cria(cls, txt) { var a = document.createElement("a"); a.className = cls; a.lang = en ? "pt-BR" : "en"; a.hreflang = a.lang; a.title = en ? "Ver o site em português" : "View this site in English"; a.textContent = txt; vai({ currentTarget: a }); a.addEventListener("click", vai); return a; }
-    var a = cria("lg", en ? "PT" : "EN"); a.setAttribute("aria-label", a.title); topo.insertBefore(a, topo.querySelector(".btn.sub") || null);
-    if (mp) mp.appendChild(cria("lg-m", en ? "🌐 Português" : "🌐 English"));
+    // bandeiras desenhadas aqui: o Windows nao mostra as de emoji
+    function band(d) { return '<svg class="lg-b" viewBox="0 0 24 16" aria-hidden="true" focusable="false">' + d + "</svg>"; }
+    var listras = ""; for (var i = 0; i < 7; i++) listras += '<path fill="#b22234" d="M0 ' + (i * 2.4).toFixed(1) + 'h24v1.3H0z"/>';
+    var estrelas = ""; for (var y = 0; y < 3; y++) for (var x = 0; x < 4; x++) estrelas += '<circle fill="#fff" cx="' + (1.6 + x * 2.3) + '" cy="' + (1.6 + y * 2.5) + '" r=".6"/>';
+    var LINGUAS = [
+      { c: "", l: "pt-BR", s: "PT", n: "Português (Brasil)", f: band('<path fill="#009c3b" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="M12 1.8 21.6 8 12 14.2 2.4 8z"/><circle cx="12" cy="8" r="3.6" fill="#002776"/><path d="M8.7 7.2c2.4-.5 4.8.2 6.6 1.9" fill="none" stroke="#fff" stroke-width=".8"/>') },
+      { c: "en", l: "en", s: "EN", n: "English", f: band('<path fill="#fff" d="M0 0h24v16H0z"/>' + listras + '<path fill="#3c3b6e" d="M0 0h10.2v8.5H0z"/>' + estrelas) },
+      { c: "de", l: "de", s: "DE", n: "Deutsch", f: band('<path d="M0 0h24v5.4H0z"/><path fill="#d00" d="M0 5.3h24v5.4H0z"/><path fill="#ffce00" d="M0 10.6h24V16H0z"/>') },
+      { c: "es", l: "es", s: "ES", n: "Español", f: band('<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/><path fill="#aa151b" d="M5.4 6h3v2.6a1.5 1.5 0 0 1-3 0z"/>') }
+    ];
+    var at = LINGUAS.filter(function (q) { return q.c === lingua; })[0];
+    function url(q) { return raiz + (q.c ? q.c + "/" : "") + (rel.indexOf("membros") === 0 ? "armory/" : rel) + location.search + location.hash; }
+    function links() { return LINGUAS.map(function (q, i) { return '<a href="' + E(url(q)) + '" lang="' + q.l + '" hreflang="' + q.l + '" data-l="' + i + '"' + (q === at ? ' aria-current="true"' : "") + ">" + q.f + "<span>" + q.n + "</span></a>"; }).join(""); }
+    function segue(cx) { cx.addEventListener("click", function (e) { var a = e.target.closest("a[data-l]"); if (a) a.href = url(LINGUAS[+a.dataset.l]); }); }   // a pagina pode ter mudado o endereco (build, personagem)
+    var d = document.createElement("div"); d.className = "lgd";
+    d.innerHTML = '<button type="button" class="lg" aria-haspopup="true" aria-expanded="false" aria-label="Idioma: ' + at.n + '">' + at.f + '<span class="lg-n">' + at.n + '</span><span class="lg-s">' + at.s + '</span><i aria-hidden="true">▾</i></button><div class="lg-l">' + links() + "</div>";
+    topo.insertBefore(d, topo.querySelector(".btn.sub") || null); segue(d);
+    var b = d.firstChild;
+    function abre(v) { d.classList.toggle("on", v); b.setAttribute("aria-expanded", v); }
+    b.onclick = function (e) { e.stopPropagation(); abre(!d.classList.contains("on")); };
+    document.addEventListener("click", function (e) { if (!d.contains(e.target)) abre(false); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { abre(false); b.focus(); } });
+    if (mp) { var m = document.createElement("div"); m.className = "lg-m"; m.innerHTML = "<p>Idioma</p>" + links(); mp.appendChild(m); segue(m); }
   })();
 
   // ---- 1c) Entrar, código premium e menu Premium

@@ -2,8 +2,8 @@
 Uso: python scripts/build_arvores.py   (so stdlib; roda quando sair patch novo)"""
 import sys, json, re, urllib.request, urllib.parse, concurrent.futures as cf, pathlib, time
 W = "https://omurloc-armory.fahsoder.workers.dev/static"
-LOC = sys.argv[1] if len(sys.argv) > 1 else "pt_BR"   # python scripts/build_arvores.py en_US grava a versao em ingles
-OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / ("arvores.json" if LOC == "pt_BR" else "arvores_en.json")
+LOC = sys.argv[1] if len(sys.argv) > 1 else "pt_BR"   # en_US, de_DE ou es_ES gravam arvores_en/de/es.json
+OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / ("arvores.json" if LOC == "pt_BR" else f"arvores_{LOC[:2]}.json")
 
 def get(path, ns="static-forever", tentativas=4):
     q = urllib.parse.urlencode({"p": path, "ns": ns, "regiao": "eu", "loc": LOC})

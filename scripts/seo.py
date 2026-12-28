@@ -8,7 +8,7 @@ IMG = DOM + "/assets/og.jpg"
 CSP = '<meta http-equiv="Content-Security-Policy" content="object-src \'none\'; base-uri \'self\'; form-action \'self\'" />'
 for f in sorted(R.rglob("index.html")):
     rel = f.relative_to(R).parent.as_posix()
-    if rel.startswith((".git", "node_modules", "membros/prints")) or rel == "en" or rel.startswith("en/"): continue   # en/ e gerado por scripts/en/en.py
+    if rel.startswith((".git", "node_modules", "membros/prints")) or rel.split("/")[0] in ("en", "de", "es"): continue   # traducoes: geradas por scripts/en/en.py
     url = DOM + "/" + ("" if rel == "." else rel + "/")
     s = f.read_text(encoding="utf-8")
     h0, h1 = s.index("<head>"), s.index("</head>")
@@ -25,8 +25,8 @@ for f in sorted(R.rglob("index.html")):
              '  <meta property="og:site_name" content="O MURLOC" />', '  <meta property="og:locale" content="pt_BR" />',
              '  <meta name="twitter:card" content="summary_large_image" />', f'  <meta name="twitter:image" content="{IMG}" />']
     if rel != "membros":
-        en = DOM + "/en/" + ("" if rel == "." else rel + "/")
-        extra += [f'  <link rel="alternate" hreflang="{l}" href="{u}" />' for l, u in (("pt-BR", url), ("en", en), ("x-default", url))]
+        irma = lambda l: DOM + f"/{l}/" + ("" if rel == "." else rel + "/")
+        extra += [f'  <link rel="alternate" hreflang="{l}" href="{u}" />' for l, u in (("pt-BR", url), ("en", irma("en")), ("de", irma("de")), ("es", irma("es")), ("x-default", url))]
     if not re.search(r'<meta property="og:type"', head): extra.append('  <meta property="og:type" content="website" />')
     if rel == ".":
         ld = {"@context": "https://schema.org", "@graph": [

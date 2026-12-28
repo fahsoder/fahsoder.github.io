@@ -112,8 +112,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .crumbs nav a { padding: 8px 2px; }
 @media (max-width: 860px) { .chips button, .chip { min-height: 38px; } .crumbs nav a { padding: 10px 4px; } }
 /* troca de idioma */
-.lg { display: inline-flex; align-items: center; margin-right: 8px; padding: 7px 11px; border: 2px solid #ffffff44; border-radius: 999px; background: #10141b; color: #fff; font: 800 13px var(--font); text-decoration: none; transition: border-color .15s; }
-.lg:hover { border-color: #ffd21f; }
-.mm .lg-m { font-weight: 800; border-top: 1px solid #ffffff14; }
-@media (max-width: 480px) { .lg { margin-right: 4px; padding: 6px 8px; font-size: 12px; } }
+.lgd { position: relative; margin-right: 8px; }
+.lg { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 2px solid #ffffff44; border-radius: 999px; background: #10141b; color: #fff; font: 800 13px var(--font); cursor: pointer; white-space: nowrap; transition: border-color .15s; }
+.lg:hover, .lgd.on .lg { border-color: #ffd21f; }
+.lg i { font-style: normal; font-size: 11px; transition: transform .15s; }
+.lgd.on .lg i { transform: rotate(180deg); }
+.lg-b { width: 21px; height: 14px; border-radius: 3px; flex: none; display: block; }
+.lg-s { display: none; }
+.lg-l { position: absolute; right: 0; top: calc(100% + 8px); min-width: 204px; padding: 6px; background: #10141b; border: 2px solid #2a2f38; border-radius: 14px; box-shadow: 0 14px 40px #000a; z-index: 60; display: none; }
+.lgd.on .lg-l { display: block; }
+.lg-l a { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 9px; color: #fff; font: 700 14px var(--font); text-decoration: none; }
+.lg-l a:hover { background: #1b2230; }
+.lg-l a[aria-current], .mm .lg-m a[aria-current] { color: #ffd21f; }
+.mm .lg-m a { font-weight: 800; }
+@media (max-width: 1180px) { .lg-n { display: none; } .lg-s { display: inline; } }
+@media (max-width: 480px) { .lgd { margin-right: 4px; } .lg { padding: 6px 8px; gap: 5px; } .lg-s { display: none; } }
 @media (max-width: 480px) { .top .brand { gap: 6px; } .top .brand img { width: 32px; height: 32px; } .top .brand-text { font-size: 15px; } .top .btn.sub svg { display: none; } }

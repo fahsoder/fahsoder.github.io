@@ -7,7 +7,8 @@
   const ESQ = ["HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "SHIRT", "TABARD", "WRIST", "MAIN_HAND"];
   const DIR = ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2", "OFF_HAND", "RANGED"];
   const $ = (id) => document.getElementById(id);
-  const EN = !!window.MT, RAIZ = EN ? "../../" : "../", tr = (s) => (EN ? window.MT.t(s) : s);   // EN = pagina /en/ (tradutor carregado antes)
+  const EN = !!window.MT, RAIZ = EN ? "../../" : "../", tr = (s) => (EN ? window.MT.t(s) : s);   // EN = pagina traduzida (/en/, /de/ ou /es/; tradutor carregado antes)
+  const LOC = EN ? { de: "de_DE", es: "es_ES" }[window.MT.lang] || "en_US" : "pt_BR";
   const form = $("form"), inpNome = $("nome"), selReg = $("regiao"), info = $("info"), saida = $("saida");
   const carregando = (msg) => { const d = document.createElement("div"); d.className = "mloading"; d.setAttribute("role", "status"); d.innerHTML = '<div class="ml-nad"><img src="' + RAIZ + 'assets/icone.png" alt=""><i></i><i></i><i></i><i></i></div><b>Mrglglgl</b><small></small>'; d.querySelector("small").textContent = msg; return d; };
   let atual = null; // { c, imgs }
@@ -94,7 +95,7 @@
   }
   function marca(ctx, W, H) {
     ctx.textAlign = "center"; ctx.font = "600 18px 'Exo 2', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.55)";
-    ctx.fillText("O MURLOC · omurloc.com.br/" + (EN ? "en/" : "") + "armory", W / 2, H - 16);
+    ctx.fillText("O MURLOC · omurloc.com.br/" + (EN ? window.MT.lang + "/" : "") + "armory", W / 2, H - 16);
   }
   function renderCentro(ctx, im, x0, y0, w, hh) {
     if (!im) return;
@@ -284,7 +285,7 @@
       try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); msg.textContent = "Imagem copiada, é só colar."; } catch (e) { msg.textContent = "Seu navegador não deixou copiar. Use o botão Baixar."; }
     }, "image/png");
     const link = () => navigator.clipboard.writeText(location.origin + location.pathname + "?nome=" + encodeURIComponent(c.nome + " " + c.sobrenome) + "&regiao=" + c.regiao).then(() => (msg.textContent = "Link copiado."), () => {});
-    const login = c.ultimoLogin ? new Date(c.ultimoLogin).toLocaleString(EN ? "en-US" : "pt-BR") : "—";
+    const login = c.ultimoLogin ? new Date(c.ultimoLogin).toLocaleString(LOC.replace("_", "-")) : "—";
     const rows = c.equipamento.map((i) => h("tr", {}, h("td", {}, i.slotNome), h("td", {}, h("a", { href: "https://www.wowhead.com/forever/item=" + i.id, target: "_blank", rel: "noopener", style: "color:" + (COR[i.qualidade] || "#fff") }, i.nome)), h("td", {}, i.armadura || "")));
     const profs = (c.profissoes || []).map((p) => h("div", {}, h("div", { class: "ar-muted" }, `${p.nome}: ${p.nivel}/${p.max}`), h("div", { class: "ar-bar" }, h("i", { style: `width:${p.max ? Math.round((p.nivel / p.max) * 100) : 0}%` }))));
     const tal = (c.talentos || []).map((t) => `${t.pontos} em ${t.arvore}`).join(", ") || "—";
@@ -298,10 +299,10 @@
           h("p", { class: "ar-muted" }, "Membros do clube: o simulador de equipamento fica logo abaixo e usa esse personagem."))));
     pintar();
   }
-  // versao em ingles: nomes e tooltips dos itens vem da propria Blizzard em en_US (classe e raca continuam em portugues por dentro: as ferramentas de membros usam)
+  // versao traduzida: nomes e tooltips dos itens vem da propria Blizzard na lingua da pagina (classe e raca continuam em portugues por dentro: as ferramentas de membros usam)
   async function ingles(c, nome, signal) {
     const ds = (x) => x && (x.display_string || (x.display && x.display.display_string) || "");
-    let j = null; try { const r = await fetch(`${ARMORY}raw?r=equipment&loc=en_US&regiao=${c.regiao}&nome=${encodeURIComponent(nome)}`, { signal }); if (r.ok) j = await r.json(); } catch (e) { if (e.name === "AbortError") throw e; }
+    let j = null; try { const r = await fetch(`${ARMORY}raw?r=equipment&loc=${LOC}&regiao=${c.regiao}&nome=${encodeURIComponent(nome)}`, { signal }); if (r.ok) j = await r.json(); } catch (e) { if (e.name === "AbortError") throw e; }
     const por = {}; for (const i of (j && j.equipped_items) || []) por[i.slot.type] = i;
     for (const it of c.equipamento || []) {
       it.nome = it.nomeEn || it.nome; const i = por[it.slot]; if (!i || i.item.id !== it.id) { it.linhas = [[it.nome, "n"]]; continue; }

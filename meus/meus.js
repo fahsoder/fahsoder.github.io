@@ -2,7 +2,7 @@
   "use strict";
   var WORKER = "https://omurloc-armory.fahsoder.workers.dev/", SES = "murloc_sessao";
   var app = document.getElementById("app");
-  var LOC = window.MT ? "en_US" : "pt_BR";   // pagina /en/ busca itens pelo nome em ingles
+  var LOC = window.MT ? { de: "de_DE", es: "es_ES" }[window.MT.lang] || "en_US" : "pt_BR";   // pagina traduzida busca itens pelo nome na lingua dela
   var ses = ""; try { ses = localStorage.getItem(SES) || ""; } catch (e) {}
   var D = { personagens: [], desejos: [] }, aba = "p", tSalvar = 0, status = null;
   var QN = { POOR: "Ruim", COMMON: "Comum", UNCOMMON: "Incomum", RARE: "Raro", EPIC: "Épico", LEGENDARY: "Lendário" };
